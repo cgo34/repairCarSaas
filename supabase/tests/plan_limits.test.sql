@@ -24,7 +24,7 @@ select o.id, p.id, 'active', 'manual', now()
 from (values
   ('c1000000-0000-0000-0000-00000000000c'::uuid, 'ESSENTIAL'),
   ('d1000000-0000-0000-0000-00000000000d'::uuid, 'ESSENTIAL'),
-  ('e1000000-0000-0000-0000-00000000000e'::uuid, 'SOLO')
+  ('e1000000-0000-0000-0000-00000000000e'::uuid, 'PRO')
 ) as o(id, plan_code)
 join public.subscription_plans p on p.code = o.plan_code;
 

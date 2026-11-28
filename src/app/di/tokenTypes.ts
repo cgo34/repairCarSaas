@@ -88,7 +88,7 @@ export enum SYMBOL_NAMES {
     PLATFORM_ORGANIZATION_REPOSITORY = 'PlatformOrganizationRepository',
     PLATFORM_USER_REPOSITORY = 'PlatformUserRepository',
     LIST_PLATFORM_ORGANIZATIONS_USE_CASE = 'ListPlatformOrganizationsUseCase',
-    GRANT_PREMIUM_USE_CASE = 'GrantPremiumUseCase',
+    GRANT_PLAN_USE_CASE = 'GrantPlanUseCase',
     GRANT_FEATURE_USE_CASE = 'GrantFeatureUseCase',
     SET_ORGANIZATION_DEMO_USE_CASE = 'SetOrganizationDemoUseCase',
     LIST_PLATFORM_USERS_USE_CASE = 'ListPlatformUsersUseCase',

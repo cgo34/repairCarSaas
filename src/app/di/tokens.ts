@@ -100,7 +100,7 @@ const SYMBOLS = {
     PlatformAdmin: {
       GetPlatformStatsUseCase: Symbol.for(SYMBOL_NAMES.GET_PLATFORM_STATS_USE_CASE),
       ListPlatformOrganizationsUseCase: Symbol.for(SYMBOL_NAMES.LIST_PLATFORM_ORGANIZATIONS_USE_CASE),
-      GrantPremiumUseCase: Symbol.for(SYMBOL_NAMES.GRANT_PREMIUM_USE_CASE),
+      GrantPlanUseCase: Symbol.for(SYMBOL_NAMES.GRANT_PLAN_USE_CASE),
       GrantFeatureUseCase: Symbol.for(SYMBOL_NAMES.GRANT_FEATURE_USE_CASE),
       SetOrganizationDemoUseCase: Symbol.for(SYMBOL_NAMES.SET_ORGANIZATION_DEMO_USE_CASE),
       ListPlatformUsersUseCase: Symbol.for(SYMBOL_NAMES.LIST_PLATFORM_USERS_USE_CASE),

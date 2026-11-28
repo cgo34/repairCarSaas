@@ -128,7 +128,7 @@
               size="small"
               variant="tonal"
             >
-              {{ item.planCode === 'BUSINESS' ? 'Business' : item.planCode === 'SOLO' ? t('platformAdmin.dashboard.plans.premium') : t('platformAdmin.dashboard.plans.free') }}
+              {{ item.planCode === 'BUSINESS' ? 'Business' : item.planCode === 'PRO' ? t('platformAdmin.dashboard.plans.premium') : t('platformAdmin.dashboard.plans.free') }}
             </v-chip>
           </template>
 
@@ -188,7 +188,7 @@
               <v-list density="compact">
                 <v-list-item
                   prepend-icon="mdi-crown-outline"
-                  :title="t('platformAdmin.organizations.grantPremium.menu')"
+                  :title="t('platformAdmin.organizations.grantPlan.menu')"
                   @click="openGrantDialog(item)"
                 />
                 <v-list-item
@@ -212,11 +212,23 @@
         max-width="420"
       >
         <v-card>
-          <v-card-title>{{ t('platformAdmin.organizations.grantPremium.title') }}</v-card-title>
+          <v-card-title>{{ t('platformAdmin.organizations.grantPlan.title') }}</v-card-title>
           <v-card-text>
             <p class="mb-2">
-              {{ t('platformAdmin.organizations.grantPremium.description', { name: grantTarget?.name ?? '' }) }}
+              {{ t('platformAdmin.organizations.grantPlan.description', { name: grantTarget?.name ?? '' }) }}
             </p>
+            <v-radio-group
+              v-model="grantPlanCode"
+              hide-details
+              class="mb-2"
+            >
+              <v-radio
+                v-for="plan in GRANTABLE_PLANS"
+                :key="plan"
+                :label="t(`platformAdmin.organizations.grantPlan.plans.${plan}`)"
+                :value="plan"
+              />
+            </v-radio-group>
             <v-radio-group
               v-model="grantDuration"
               hide-details
@@ -224,7 +236,7 @@
               <v-radio
                 v-for="duration in PREMIUM_GRANT_DURATIONS"
                 :key="duration"
-                :label="t(`platformAdmin.organizations.grantPremium.durations.${duration}`)"
+                :label="t(`platformAdmin.organizations.grantPlan.durations.${duration}`)"
                 :value="duration"
               />
             </v-radio-group>
@@ -236,7 +248,7 @@
               :disabled="isGranting"
               @click="grantDialog = false"
             >
-              {{ t('platformAdmin.organizations.grantPremium.cancel') }}
+              {{ t('platformAdmin.organizations.grantPlan.cancel') }}
             </v-btn>
             <v-btn
               color="primary"
@@ -244,7 +256,7 @@
               :loading="isGranting"
               @click="confirmGrant"
             >
-              {{ t('platformAdmin.organizations.grantPremium.confirm') }}
+              {{ t('platformAdmin.organizations.grantPlan.confirm') }}
             </v-btn>
           </v-card-actions>
         </v-card>
@@ -323,10 +335,10 @@ import MainLayout from '@/app/layouts/MainLayout.vue';
 import { usePlatformOrganizations } from '@/features/platformAdmin/composition/usePlatformOrganizations';
 import type { PlatformOrganizationDto } from '@/features/platformAdmin/application/dtos/PlatformOrganizationDto';
 import { FEATURE_GRANT_DURATIONS, GRANTABLE_FEATURES, type FeatureGrantDuration, type GrantableFeature } from '@/features/platformAdmin/application/dtos/FeatureGrant';
-import { PREMIUM_GRANT_DURATIONS, type PremiumGrantDuration } from '@/features/platformAdmin/application/dtos/PremiumGrantDuration';
+import { GRANTABLE_PLANS, PREMIUM_GRANT_DURATIONS, type GrantablePlan, type PremiumGrantDuration } from '@/features/platformAdmin/application/dtos/PremiumGrantDuration';
 
 const { t, locale } = useI18n();
-const { organizations, isLoading, error, load, grantPremium, grantFeature, setDemo } = usePlatformOrganizations();
+const { organizations, isLoading, error, load, grantPlan, grantFeature, setDemo } = usePlatformOrganizations();
 
 const search = ref<string | null>('');
 const planFilter = ref<string>('all');
@@ -374,6 +386,7 @@ function usageClass(org: PlatformOrganizationDto, key: UsageKey): string {
 const grantDialog = ref(false);
 const grantTarget = ref<PlatformOrganizationDto | null>(null);
 const grantDuration = ref<PremiumGrantDuration>('month');
+const grantPlanCode = ref<GrantablePlan>('PRO');
 const isGranting = ref(false);
 const snackbar = ref(false);
 const snackbarText = ref('');
@@ -381,6 +394,7 @@ const snackbarText = ref('');
 function openGrantDialog(org: PlatformOrganizationDto): void {
   grantTarget.value = org;
   grantDuration.value = 'month';
+  grantPlanCode.value = 'PRO';
   grantDialog.value = true;
 }
 
@@ -388,11 +402,11 @@ async function confirmGrant(): Promise<void> {
   if (!grantTarget.value) return;
   isGranting.value = true;
   const name = grantTarget.value.name;
-  const ok = await grantPremium(grantTarget.value.id, grantDuration.value);
+  const ok = await grantPlan(grantTarget.value.id, grantPlanCode.value, grantDuration.value);
   isGranting.value = false;
   grantDialog.value = false;
   if (ok) {
-    snackbarText.value = t('platformAdmin.organizations.grantPremium.success', { name });
+    snackbarText.value = t('platformAdmin.organizations.grantPlan.success', { name, plan: grantPlanCode.value === 'BUSINESS' ? 'Business' : 'Pro' });
     snackbar.value = true;
   }
 }
@@ -443,7 +457,7 @@ async function confirmFeatureGrant(): Promise<void> {
 const planFilterOptions = computed(() => [
   { title: t('platformAdmin.organizations.allPlans'), value: 'all' },
   { title: t('platformAdmin.dashboard.plans.free'), value: 'ESSENTIAL' },
-  { title: t('platformAdmin.dashboard.plans.premium'), value: 'SOLO' },
+  { title: t('platformAdmin.dashboard.plans.premium'), value: 'PRO' },
   { title: 'Business', value: 'BUSINESS' },
 ]);
 

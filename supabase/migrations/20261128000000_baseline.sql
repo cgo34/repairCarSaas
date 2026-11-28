@@ -591,10 +591,10 @@ $$;
 
 
 --
--- Name: grant_premium(uuid, text); Type: FUNCTION; Schema: public; Owner: -
+-- Name: grant_plan(uuid, text, text); Type: FUNCTION; Schema: public; Owner: -
 --
 
-CREATE FUNCTION public.grant_premium(p_organization_id uuid, p_duration text) RETURNS void
+CREATE FUNCTION public.grant_plan(p_organization_id uuid, p_plan_code text, p_duration text) RETURNS void
     LANGUAGE plpgsql SECURITY DEFINER
     SET search_path TO ''
     AS $$
@@ -622,9 +622,9 @@ begin
     raise exception 'Invalid duration: %', p_duration using errcode = '22023';
   end if;
 
-  select p.id into v_plan_id from public.subscription_plans p where p.code = 'SOLO';
+  select p.id into v_plan_id from public.subscription_plans p where p.code = p_plan_code and p.code <> 'ESSENTIAL';
   if v_plan_id is null then
-    raise exception 'PREMIUM plan not found' using errcode = 'P0002';
+    raise exception 'Plan not found: %', p_plan_code using errcode = 'P0002';
   end if;
 
   update public.subscriptions s
@@ -4200,12 +4200,12 @@ GRANT ALL ON FUNCTION public.grant_feature(p_organization_id uuid, p_feature_key
 
 
 --
--- Name: FUNCTION grant_premium(p_organization_id uuid, p_duration text); Type: ACL; Schema: public; Owner: -
+-- Name: FUNCTION grant_plan(p_organization_id uuid, p_plan_code text, p_duration text); Type: ACL; Schema: public; Owner: -
 --
 
-REVOKE ALL ON FUNCTION public.grant_premium(p_organization_id uuid, p_duration text) FROM PUBLIC;
-GRANT ALL ON FUNCTION public.grant_premium(p_organization_id uuid, p_duration text) TO authenticated;
-GRANT ALL ON FUNCTION public.grant_premium(p_organization_id uuid, p_duration text) TO service_role;
+REVOKE ALL ON FUNCTION public.grant_plan(p_organization_id uuid, p_plan_code text, p_duration text) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.grant_plan(p_organization_id uuid, p_plan_code text, p_duration text) TO authenticated;
+GRANT ALL ON FUNCTION public.grant_plan(p_organization_id uuid, p_plan_code text, p_duration text) TO service_role;
 
 
 --

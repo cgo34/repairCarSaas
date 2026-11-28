@@ -1,7 +1,7 @@
 import type { IPlatformOrganizationRepository } from '@/features/platformAdmin/application/ports/repositories/IPlatformOrganizationRepository';
 import type { PlatformOrganizationDto } from '@/features/platformAdmin/application/dtos/PlatformOrganizationDto';
 import type { FeatureGrantDuration } from '@/features/platformAdmin/application/dtos/FeatureGrant';
-import type { PremiumGrantDuration } from '@/features/platformAdmin/application/dtos/PremiumGrantDuration';
+import type { GrantablePlan, PremiumGrantDuration } from '@/features/platformAdmin/application/dtos/PremiumGrantDuration';
 import type { SupabaseClient } from '@/shared/infrastructure/supabase/SupabaseClient';
 import type { IClientProvider } from '@/shared/infrastructure/supabase/IClientProvider';
 
@@ -32,9 +32,10 @@ export class PlatformOrganizationRepository implements IPlatformOrganizationRepo
     }));
   }
 
-  async grantPremium(organizationId: string, duration: PremiumGrantDuration): Promise<void> {
-    const { error } = await this.clientProvider.getClient().rpc('grant_premium', {
+  async grantPlan(organizationId: string, planCode: GrantablePlan, duration: PremiumGrantDuration): Promise<void> {
+    const { error } = await this.clientProvider.getClient().rpc('grant_plan', {
       p_organization_id: organizationId,
+      p_plan_code: planCode,
       p_duration: duration,
     });
     if (error) throw error;

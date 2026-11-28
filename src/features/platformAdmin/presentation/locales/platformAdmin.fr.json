@@ -67,10 +67,14 @@
         "markedSuccess": "{name} est maintenant une organisation de démo.",
         "unmarkedSuccess": "{name} n'est plus une organisation de démo."
       },
-      "grantPremium": {
-        "menu": "Offrir le Premium",
-        "title": "Offrir le Premium",
-        "description": "Choisis la durée pendant laquelle {name} bénéficie gratuitement du plan Premium.",
+      "grantPlan": {
+        "menu": "Offrir un plan",
+        "title": "Offrir un plan",
+        "description": "Choisis le plan et la durée pendant laquelle {name} en bénéficie gratuitement.",
+        "plans": {
+          "PRO": "Plan Pro",
+          "BUSINESS": "Plan Business"
+        },
         "durations": {
           "minute": "1 minute (test)",
           "week": "1 semaine",
@@ -79,7 +83,7 @@
         },
         "confirm": "Offrir",
         "cancel": "Annuler",
-        "success": "Premium offert à {name}."
+        "success": "Plan {plan} offert à {name}."
       },
       "grantFeature": {
         "menu": "Offrir une fonctionnalité",

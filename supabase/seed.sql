@@ -256,7 +256,7 @@ INSERT INTO public.hail_departments (id, code, name, lat, lon, country_code) VAL
 --
 
 INSERT INTO public.subscription_plans (id, name, price_cents, stripe_price_id, description, created_at, code) VALUES ('3546caed-87ba-40ac-99ce-9e113e0afd52', 'essential', 0, NULL, 'Plan Essentiel : découverte avec quotas limités', '2025-05-04 12:37:34.815963+00', 'ESSENTIAL');
-INSERT INTO public.subscription_plans (id, name, price_cents, stripe_price_id, description, created_at, code) VALUES ('9e3cf944-b22f-4ad8-87a0-2e579b3cd75b', 'solo', 6900, NULL, 'Plan Pro : tout illimité, 3 utilisateurs, toutes les fonctionnalités', '2026-11-25 21:44:21.129043+00', 'SOLO');
+INSERT INTO public.subscription_plans (id, name, price_cents, stripe_price_id, description, created_at, code) VALUES ('9e3cf944-b22f-4ad8-87a0-2e579b3cd75b', 'pro', 6900, NULL, 'Plan Pro : tout illimité, 3 utilisateurs, toutes les fonctionnalités', '2026-11-25 21:44:21.129043+00', 'PRO');
 INSERT INTO public.subscription_plans (id, name, price_cents, stripe_price_id, description, created_at, code) VALUES ('b6d0c1de-7a52-4f0e-9c3a-5d2f8e1a4b60', 'business', 11900, NULL, 'Plan Business : équipe de 6 utilisateurs, siège supplémentaire en option', now(), 'BUSINESS');
 
 

@@ -17,7 +17,7 @@ insert into public.subscriptions (organization_id, plan_id, status, source, star
 select o.id, p.id, 'active', 'manual', now()
 from (values
   ('f1000000-0000-0000-0000-000000000001'::uuid, 'ESSENTIAL'),
-  ('f1000000-0000-0000-0000-000000000002'::uuid, 'SOLO')
+  ('f1000000-0000-0000-0000-000000000002'::uuid, 'PRO')
 ) as o(id, plan_code)
 join public.subscription_plans p on p.code = o.plan_code;
 

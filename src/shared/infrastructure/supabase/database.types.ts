@@ -1673,8 +1673,8 @@ export type Database = {
         Args: { p_organization_id: string; p_feature_key: string; p_duration: string }
         Returns: undefined
       }
-      grant_premium: {
-        Args: { p_organization_id: string; p_duration: string }
+      grant_plan: {
+        Args: { p_organization_id: string; p_plan_code: string; p_duration: string }
         Returns: undefined
       }
       set_organization_demo: {

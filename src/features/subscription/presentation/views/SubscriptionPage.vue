@@ -258,7 +258,7 @@
                 <th class="text-center">
                   Pro · {{ formatCurrency(69) }}{{ t('subscription.page.perMonthShort') }}
                   <v-chip
-                    v-if="planCode === 'SOLO'"
+                    v-if="planCode === 'PRO'"
                     size="x-small"
                     color="primary"
                     variant="tonal"
