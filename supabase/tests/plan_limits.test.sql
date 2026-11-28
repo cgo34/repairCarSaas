@@ -1,8 +1,8 @@
--- Plan quotas and feature flags enforced in the database (FREE vs Premium).
--- FREE: 1 garage, 10 quotes, 5 invoices, 3 quote->invoice conversions per
+-- Plan quotas and feature flags enforced in the database (FREE vs Premium/Pro).
+-- FREE: 1 garage, 3 quotes, 3 invoices, 3 quote->invoice conversions per
 -- month; Premium lifts every limit. Fixtures are rolled back at the end.
 begin;
-select plan(16);
+select plan(18);
 
 insert into auth.users (id, email) values
   ('c0000000-0000-0000-0000-00000000000c', 'owner-c@test.invalid'),
@@ -22,9 +22,9 @@ insert into public.organization_members (id, user_id, organization_id, role, sta
 insert into public.subscriptions (organization_id, plan_id, status, source, start_date)
 select o.id, p.id, 'active', 'manual', now()
 from (values
-  ('c1000000-0000-0000-0000-00000000000c'::uuid, 'FREE'),
-  ('d1000000-0000-0000-0000-00000000000d'::uuid, 'FREE'),
-  ('e1000000-0000-0000-0000-00000000000e'::uuid, 'PREMIUM')
+  ('c1000000-0000-0000-0000-00000000000c'::uuid, 'ESSENTIAL'),
+  ('d1000000-0000-0000-0000-00000000000d'::uuid, 'ESSENTIAL'),
+  ('e1000000-0000-0000-0000-00000000000e'::uuid, 'SOLO')
 ) as o(id, plan_code)
 join public.subscription_plans p on p.code = o.plan_code;
 
@@ -48,13 +48,13 @@ select throws_like(
 
 insert into public.quotes (organization_id, created_by_member_id)
 select 'c1000000-0000-0000-0000-00000000000c', 'c2000000-0000-0000-0000-00000000000c'
-from generate_series(1, 10);
+from generate_series(1, 3);
 
 select throws_like(
   $$ insert into public.quotes (organization_id, created_by_member_id)
      values ('c1000000-0000-0000-0000-00000000000c', 'c2000000-0000-0000-0000-00000000000c') $$,
   'PLAN_LIMIT_QUOTES%',
-  '11th quote of the month is rejected on the FREE plan'
+  '4th quote of the month is rejected on the FREE plan'
 );
 
 update public.organizations set is_demo = true where id = 'c1000000-0000-0000-0000-00000000000c';
@@ -67,7 +67,7 @@ select lives_ok(
 -- Invoices and conversions on FREE
 insert into public.quotes (organization_id, created_by_member_id)
 select 'd1000000-0000-0000-0000-00000000000d', 'd2000000-0000-0000-0000-00000000000d'
-from generate_series(1, 4);
+from generate_series(1, 3);
 
 select lives_ok(
   $$ insert into public.invoices (organization_id, quote_id, created_by_member_id)
@@ -77,28 +77,10 @@ select lives_ok(
 );
 
 select throws_like(
-  $$ insert into public.invoices (organization_id, quote_id, created_by_member_id)
-     select 'd1000000-0000-0000-0000-00000000000d', q.id, 'd2000000-0000-0000-0000-00000000000d'
-     from public.quotes q
-     where q.organization_id = 'd1000000-0000-0000-0000-00000000000d'
-       and q.id not in (select quote_id from public.invoices where quote_id is not null)
-     limit 1 $$,
-  'PLAN_LIMIT_CONVERSIONS%',
-  '4th conversion of the month is rejected on the FREE plan'
-);
-
-select lives_ok(
-  $$ insert into public.invoices (organization_id, created_by_member_id)
-     select 'd1000000-0000-0000-0000-00000000000d', 'd2000000-0000-0000-0000-00000000000d'
-     from generate_series(1, 2) $$,
-  'invoices up to the limit of 5 are accepted'
-);
-
-select throws_like(
   $$ insert into public.invoices (organization_id, created_by_member_id)
      values ('d1000000-0000-0000-0000-00000000000d', 'd2000000-0000-0000-0000-00000000000d') $$,
   'PLAN_LIMIT_INVOICES%',
-  '6th invoice of the month is rejected on the FREE plan'
+  '4th invoice of the month is rejected on the FREE plan'
 );
 
 -- Feature flags on FREE (as member of the FREE org)
@@ -107,6 +89,9 @@ select set_config('request.jwt.claims', '{"sub":"d0000000-0000-0000-0000-0000000
 select is(public.can_use_feature('d1000000-0000-0000-0000-00000000000d', 'quote_email_sending'), false, 'FREE: quote email sending is disabled');
 select is(public.can_use_feature('d1000000-0000-0000-0000-00000000000d', 'car_view'), false, 'FREE: car view is disabled');
 select is(public.can_use_feature('d1000000-0000-0000-0000-00000000000d', 'quote_to_invoice'), true, 'FREE: quote to invoice is enabled');
+select is(public.can_use_feature('d1000000-0000-0000-0000-00000000000d', 'hail_monitoring'), false, 'FREE: hail monitoring is disabled');
+select is(public.can_use_feature('d1000000-0000-0000-0000-00000000000d', 'bulk_pdf_export'), false, 'FREE: bulk PDF export is disabled');
+select is(public.can_use_feature('d1000000-0000-0000-0000-00000000000d', 'hide_pdf_branding'), false, 'FREE: PDF branding cannot be hidden');
 
 -- Premium lifts the limits
 select is(
@@ -125,7 +110,7 @@ select lives_ok(
   $$ insert into public.quotes (organization_id, created_by_member_id)
      select 'e1000000-0000-0000-0000-00000000000e', 'e2000000-0000-0000-0000-00000000000e'
      from generate_series(1, 11) $$,
-  'Premium: more than 10 quotes per month are accepted'
+  'Premium: more than 3 quotes per month are accepted'
 );
 
 select set_config('request.jwt.claims', '{"sub":"e0000000-0000-0000-0000-00000000000e","role":"authenticated"}', true);
@@ -136,6 +121,8 @@ select is(
   true,
   'Premium: car view and invoice email sending are enabled'
 );
+
+select is(public.can_use_feature('e1000000-0000-0000-0000-00000000000e', 'hail_monitoring') and public.can_use_feature('e1000000-0000-0000-0000-00000000000e', 'bulk_pdf_export') and public.can_use_feature('e1000000-0000-0000-0000-00000000000e', 'hide_pdf_branding') and public.can_use_feature('e1000000-0000-0000-0000-00000000000e', 'custom_pdf_logo'), true, 'Premium: hail, bulk export, logo and no branding are enabled');
 
 select * from finish();
 rollback;

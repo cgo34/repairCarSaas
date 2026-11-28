@@ -4,292 +4,302 @@
       fluid
       class="pa-0"
     >
-      <!-- HEADER -->
-      <div class="d-flex align-start justify-space-between mb-5">
-        <div>
-          <h1
-            class="text-h5 font-weight-bold mb-0"
-            style="font-family:'Space Grotesk',sans-serif"
-          >
-            {{ t('weather.page.title') }}
-          </h1>
-          <p class="text-body-2 text-medium-emphasis mb-0">
-            {{ t('weather.page.subtitle', alerts.length) }}
-            <span
-              v-if="lastChecked"
-              class="ml-1"
-            >· {{ t('weather.page.updatedAt', { date: lastChecked }) }}</span>
-          </p>
-        </div>
-        <v-btn
-          variant="outlined"
-          prepend-icon="mdi-refresh"
-          :loading="loading"
-          @click="fetchAlerts"
-        >
-          {{ t('weather.page.refresh') }}
-        </v-btn>
-      </div>
-
-      <!-- KPI CARDS -->
-      <v-row
-        dense
-        class="mb-5"
-      >
-        <v-col
-          cols="6"
-          sm="3"
-        >
-          <v-card
-            flat
-            border
-            class="pa-4"
-          >
-            <p class="text-caption text-medium-emphasis mb-1">
-              {{ t('weather.page.kpi.active') }}
-            </p>
-            <div
-              class="text-h5 font-weight-bold mb-1"
-              :class="countActive > 0 ? 'text-error' : ''"
+      <v-alert
+        v-if="!can('hail_monitoring')"
+        type="info"
+        variant="tonal"
+        icon="mdi-weather-hail"
+        :title="t('weather.page.lockedTitle')"
+        :text="t('weather.page.lockedText')"
+      />
+      <template v-else>
+        <!-- HEADER -->
+        <div class="d-flex align-start justify-space-between mb-5">
+          <div>
+            <h1
+              class="text-h5 font-weight-bold mb-0"
               style="font-family:'Space Grotesk',sans-serif"
             >
-              {{ countActive }}
-            </div>
-            <v-chip
-              size="x-small"
-              :color="countActive > 0 ? 'error' : 'default'"
-              variant="tonal"
-            >
-              {{ t('weather.page.kpi.activeHint') }}
-            </v-chip>
-          </v-card>
-        </v-col>
-        <v-col
-          cols="6"
-          sm="3"
-        >
-          <v-card
-            flat
-            border
-            class="pa-4"
-          >
-            <p class="text-caption text-medium-emphasis mb-1">
-              {{ t('weather.page.kpi.high') }}
+              {{ t('weather.page.title') }}
+            </h1>
+            <p class="text-body-2 text-medium-emphasis mb-0">
+              {{ t('weather.page.subtitle', alerts.length) }}
+              <span
+                v-if="lastChecked"
+                class="ml-1"
+              >· {{ t('weather.page.updatedAt', { date: lastChecked }) }}</span>
             </p>
-            <div
-              class="text-h5 font-weight-bold mb-1"
-              :class="countHigh > 0 ? 'text-warning' : ''"
-              style="font-family:'Space Grotesk',sans-serif"
-            >
-              {{ countHigh }}
-            </div>
-            <v-chip
-              size="x-small"
-              :color="countHigh > 0 ? 'warning' : 'default'"
-              variant="tonal"
-            >
-              {{ t('weather.page.kpi.highHint') }}
-            </v-chip>
-          </v-card>
-        </v-col>
-        <v-col
-          cols="6"
-          sm="3"
-        >
-          <v-card
-            flat
-            border
-            class="pa-4"
-          >
-            <p class="text-caption text-medium-emphasis mb-1">
-              {{ t('weather.page.kpi.moderate') }}
-            </p>
-            <div
-              class="text-h5 font-weight-bold mb-1"
-              style="font-family:'Space Grotesk',sans-serif"
-            >
-              {{ countModerate }}
-            </div>
-            <v-chip
-              size="x-small"
-              color="default"
-              variant="tonal"
-            >
-              {{ t('weather.page.kpi.moderateHint') }}
-            </v-chip>
-          </v-card>
-        </v-col>
-        <v-col
-          cols="6"
-          sm="3"
-        >
-          <v-card
-            flat
-            border
-            class="pa-4"
-          >
-            <p class="text-caption text-medium-emphasis mb-1">
-              {{ t('weather.page.kpi.none') }}
-            </p>
-            <div
-              class="text-h5 font-weight-bold mb-1 text-success"
-              style="font-family:'Space Grotesk',sans-serif"
-            >
-              {{ countNone }}
-            </div>
-            <v-chip
-              size="x-small"
-              color="success"
-              variant="tonal"
-            >
-              {{ t('weather.page.kpi.noneHint') }}
-            </v-chip>
-          </v-card>
-        </v-col>
-      </v-row>
-
-      <!-- FILTRES -->
-      <v-card
-        flat
-        border
-        class="mb-5"
-      >
-        <v-tabs
-          v-model="activeTab"
-          color="primary"
-          density="compact"
-        >
-          <v-tab value="all">
-            {{ t('weather.page.tabs.all', { count: alerts.length }) }}
-          </v-tab>
-          <v-tab value="alert">
-            <v-badge
-              v-if="countActive > 0"
-              :content="countActive"
-              color="error"
-              inline
-              class="mr-1"
-            />
-            {{ t('weather.page.kpi.active') }}
-          </v-tab>
-          <v-tab value="risk">
-            {{ t('weather.page.tabs.high', { count: countHigh }) }}
-          </v-tab>
-          <v-tab value="none">
-            {{ t('weather.page.kpi.none') }}
-          </v-tab>
-        </v-tabs>
-
-        <v-divider />
-
-        <!-- SEARCH -->
-        <div class="pa-3">
-          <v-text-field
-            v-model="search"
-            density="compact"
+          </div>
+          <v-btn
             variant="outlined"
-            :placeholder="t('weather.page.search')"
-            prepend-inner-icon="mdi-magnify"
-            clearable
-            hide-details
-            class="max-w-400"
-          />
+            prepend-icon="mdi-refresh"
+            :loading="loading"
+            @click="fetchAlerts"
+          >
+            {{ t('weather.page.refresh') }}
+          </v-btn>
         </div>
 
-        <!-- TABLE -->
-        <v-table
-          density="compact"
-          hover
+        <!-- KPI CARDS -->
+        <v-row
+          dense
+          class="mb-5"
         >
-          <thead>
-            <tr>
-              <th
-                class="text-left"
-                style="width:80px"
-              >
-                {{ t('weather.page.table.code') }}
-              </th>
-              <th class="text-left">
-                {{ t('weather.page.table.department') }}
-              </th>
-              <th class="text-left">
-                {{ t('weather.page.table.riskLevel') }}
-              </th>
-              <th
-                class="text-left"
-                style="width:120px"
-              >
-                {{ t('weather.page.table.cape') }}
-              </th>
-              <th class="text-left">
-                {{ t('weather.page.table.lastChecked') }}
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-if="loading">
-              <td
-                colspan="5"
-                class="text-center pa-6"
-              >
-                <v-progress-circular
-                  indeterminate
-                  color="primary"
-                  size="32"
-                />
-              </td>
-            </tr>
-            <tr v-else-if="filteredAlerts.length === 0">
-              <td
-                colspan="5"
-                class="text-center text-medium-emphasis pa-6"
-              >
-                {{ t('weather.page.table.empty') }}
-              </td>
-            </tr>
-            <tr
-              v-for="alert in filteredAlerts"
-              :key="alert.id"
+          <v-col
+            cols="6"
+            sm="3"
+          >
+            <v-card
+              flat
+              border
+              class="pa-4"
             >
-              <td>
-                <span class="font-weight-medium text-body-2">{{ alert.departmentCode }}</span>
-              </td>
-              <td>
-                <span class="text-body-2">{{ alert.departmentName }}</span>
-              </td>
-              <td>
-                <div class="d-flex align-center gap-2">
-                  <span
-                    v-if="alert.riskLevel === 'active'"
-                    class="blink-dot blink-dot--red"
+              <p class="text-caption text-medium-emphasis mb-1">
+                {{ t('weather.page.kpi.active') }}
+              </p>
+              <div
+                class="text-h5 font-weight-bold mb-1"
+                :class="countActive > 0 ? 'text-error' : ''"
+                style="font-family:'Space Grotesk',sans-serif"
+              >
+                {{ countActive }}
+              </div>
+              <v-chip
+                size="x-small"
+                :color="countActive > 0 ? 'error' : 'default'"
+                variant="tonal"
+              >
+                {{ t('weather.page.kpi.activeHint') }}
+              </v-chip>
+            </v-card>
+          </v-col>
+          <v-col
+            cols="6"
+            sm="3"
+          >
+            <v-card
+              flat
+              border
+              class="pa-4"
+            >
+              <p class="text-caption text-medium-emphasis mb-1">
+                {{ t('weather.page.kpi.high') }}
+              </p>
+              <div
+                class="text-h5 font-weight-bold mb-1"
+                :class="countHigh > 0 ? 'text-warning' : ''"
+                style="font-family:'Space Grotesk',sans-serif"
+              >
+                {{ countHigh }}
+              </div>
+              <v-chip
+                size="x-small"
+                :color="countHigh > 0 ? 'warning' : 'default'"
+                variant="tonal"
+              >
+                {{ t('weather.page.kpi.highHint') }}
+              </v-chip>
+            </v-card>
+          </v-col>
+          <v-col
+            cols="6"
+            sm="3"
+          >
+            <v-card
+              flat
+              border
+              class="pa-4"
+            >
+              <p class="text-caption text-medium-emphasis mb-1">
+                {{ t('weather.page.kpi.moderate') }}
+              </p>
+              <div
+                class="text-h5 font-weight-bold mb-1"
+                style="font-family:'Space Grotesk',sans-serif"
+              >
+                {{ countModerate }}
+              </div>
+              <v-chip
+                size="x-small"
+                color="default"
+                variant="tonal"
+              >
+                {{ t('weather.page.kpi.moderateHint') }}
+              </v-chip>
+            </v-card>
+          </v-col>
+          <v-col
+            cols="6"
+            sm="3"
+          >
+            <v-card
+              flat
+              border
+              class="pa-4"
+            >
+              <p class="text-caption text-medium-emphasis mb-1">
+                {{ t('weather.page.kpi.none') }}
+              </p>
+              <div
+                class="text-h5 font-weight-bold mb-1 text-success"
+                style="font-family:'Space Grotesk',sans-serif"
+              >
+                {{ countNone }}
+              </div>
+              <v-chip
+                size="x-small"
+                color="success"
+                variant="tonal"
+              >
+                {{ t('weather.page.kpi.noneHint') }}
+              </v-chip>
+            </v-card>
+          </v-col>
+        </v-row>
+
+        <!-- FILTRES -->
+        <v-card
+          flat
+          border
+          class="mb-5"
+        >
+          <v-tabs
+            v-model="activeTab"
+            color="primary"
+            density="compact"
+          >
+            <v-tab value="all">
+              {{ t('weather.page.tabs.all', { count: alerts.length }) }}
+            </v-tab>
+            <v-tab value="alert">
+              <v-badge
+                v-if="countActive > 0"
+                :content="countActive"
+                color="error"
+                inline
+                class="mr-1"
+              />
+              {{ t('weather.page.kpi.active') }}
+            </v-tab>
+            <v-tab value="risk">
+              {{ t('weather.page.tabs.high', { count: countHigh }) }}
+            </v-tab>
+            <v-tab value="none">
+              {{ t('weather.page.kpi.none') }}
+            </v-tab>
+          </v-tabs>
+
+          <v-divider />
+
+          <!-- SEARCH -->
+          <div class="pa-3">
+            <v-text-field
+              v-model="search"
+              density="compact"
+              variant="outlined"
+              :placeholder="t('weather.page.search')"
+              prepend-inner-icon="mdi-magnify"
+              clearable
+              hide-details
+              class="max-w-400"
+            />
+          </div>
+
+          <!-- TABLE -->
+          <v-table
+            density="compact"
+            hover
+          >
+            <thead>
+              <tr>
+                <th
+                  class="text-left"
+                  style="width:80px"
+                >
+                  {{ t('weather.page.table.code') }}
+                </th>
+                <th class="text-left">
+                  {{ t('weather.page.table.department') }}
+                </th>
+                <th class="text-left">
+                  {{ t('weather.page.table.riskLevel') }}
+                </th>
+                <th
+                  class="text-left"
+                  style="width:120px"
+                >
+                  {{ t('weather.page.table.cape') }}
+                </th>
+                <th class="text-left">
+                  {{ t('weather.page.table.lastChecked') }}
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-if="loading">
+                <td
+                  colspan="5"
+                  class="text-center pa-6"
+                >
+                  <v-progress-circular
+                    indeterminate
+                    color="primary"
+                    size="32"
                   />
-                  <span
-                    v-else-if="alert.riskLevel === 'high'"
-                    class="blink-dot blink-dot--orange"
-                  />
-                  <v-chip
-                    size="x-small"
-                    :color="riskColor(alert.riskLevel)"
-                    variant="tonal"
-                  >
-                    {{ riskLabel(alert.riskLevel) }}
-                  </v-chip>
-                </div>
-              </td>
-              <td>
-                <span class="text-body-2 text-medium-emphasis">
-                  {{ alert.capeValue != null ? Math.round(alert.capeValue) : '—' }}
-                </span>
-              </td>
-              <td>
-                <span class="text-caption text-medium-emphasis">
-                  {{ formatDate(alert.lastCheckedAt) }}
-                </span>
-              </td>
-            </tr>
-          </tbody>
-        </v-table>
-      </v-card>
+                </td>
+              </tr>
+              <tr v-else-if="filteredAlerts.length === 0">
+                <td
+                  colspan="5"
+                  class="text-center text-medium-emphasis pa-6"
+                >
+                  {{ t('weather.page.table.empty') }}
+                </td>
+              </tr>
+              <tr
+                v-for="alert in filteredAlerts"
+                :key="alert.id"
+              >
+                <td>
+                  <span class="font-weight-medium text-body-2">{{ alert.departmentCode }}</span>
+                </td>
+                <td>
+                  <span class="text-body-2">{{ alert.departmentName }}</span>
+                </td>
+                <td>
+                  <div class="d-flex align-center gap-2">
+                    <span
+                      v-if="alert.riskLevel === 'active'"
+                      class="blink-dot blink-dot--red"
+                    />
+                    <span
+                      v-else-if="alert.riskLevel === 'high'"
+                      class="blink-dot blink-dot--orange"
+                    />
+                    <v-chip
+                      size="x-small"
+                      :color="riskColor(alert.riskLevel)"
+                      variant="tonal"
+                    >
+                      {{ riskLabel(alert.riskLevel) }}
+                    </v-chip>
+                  </div>
+                </td>
+                <td>
+                  <span class="text-body-2 text-medium-emphasis">
+                    {{ alert.capeValue != null ? Math.round(alert.capeValue) : '—' }}
+                  </span>
+                </td>
+                <td>
+                  <span class="text-caption text-medium-emphasis">
+                    {{ formatDate(alert.lastCheckedAt) }}
+                  </span>
+                </td>
+              </tr>
+            </tbody>
+          </v-table>
+        </v-card>
+      </template>
     </v-container>
   </MainLayout>
 </template>
@@ -300,10 +310,12 @@ import { useI18n } from 'vue-i18n';
 import { intlLocale } from '@/app/i18n/formatters';
 import MainLayout from '@/app/layouts/MainLayout.vue';
 import { useHailMonitoringState } from '@/features/weather/composition/useHailMonitoringState';
+import { useFeatureAccess } from '@/features/featureAccess/composition/useFeatureAccess';
 import type { HailRiskLevel } from '@/features/weather/application/dtos/HailAlertDto';
 
 const { alerts, loading, fetchAlerts } = useHailMonitoringState();
 const { t } = useI18n();
+const { can } = useFeatureAccess();
 
 const activeTab = ref('all');
 const search = ref('');

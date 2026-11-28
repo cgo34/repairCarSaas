@@ -200,7 +200,8 @@
       "paymentDelay": "Payment must be made within {days} days at most after receipt of the invoice.",
       "latePenalty": "Late payment penalties",
       "recoveryFee": "Recovery fee",
-      "thanks": "THANK YOU"
+      "thanks": "THANK YOU",
+      "brandingNote": "Created with CarDentRepair"
     }
   }
 }

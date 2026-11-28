@@ -124,11 +124,11 @@
 
           <template #item.planCode="{ item }">
             <v-chip
-              :color="item.planCode === 'PREMIUM' ? 'primary' : 'grey'"
+              :color="item.planCode !== 'ESSENTIAL' ? 'primary' : 'grey'"
               size="small"
               variant="tonal"
             >
-              {{ item.planCode === 'PREMIUM' ? t('platformAdmin.dashboard.plans.premium') : t('platformAdmin.dashboard.plans.free') }}
+              {{ item.planCode === 'BUSINESS' ? 'Business' : item.planCode === 'SOLO' ? t('platformAdmin.dashboard.plans.premium') : t('platformAdmin.dashboard.plans.free') }}
             </v-chip>
           </template>
 
@@ -157,7 +157,7 @@
           <template #item.quotesCount="{ item }">
             <span :class="usageClass(item, 'quotes')">{{ usageText(item, 'quotes') }}</span>
             <span
-              v-if="item.planCode === 'FREE'"
+              v-if="item.planCode === 'ESSENTIAL'"
               class="text-caption text-medium-emphasis ml-1"
             >({{ t('platformAdmin.organizations.totalShort', { n: item.quotesCount }) }})</span>
           </template>
@@ -165,7 +165,7 @@
           <template #item.invoicesCount="{ item }">
             <span :class="usageClass(item, 'invoices')">{{ usageText(item, 'invoices') }}</span>
             <span
-              v-if="item.planCode === 'FREE'"
+              v-if="item.planCode === 'ESSENTIAL'"
               class="text-caption text-medium-emphasis ml-1"
             >({{ t('platformAdmin.organizations.totalShort', { n: item.invoicesCount }) }})</span>
           </template>
@@ -360,13 +360,13 @@ const totalCount = (org: PlatformOrganizationDto, key: UsageKey): number =>
   ({ members: org.membersCount, garages: org.garagesCount, quotes: org.quotesCount, invoices: org.invoicesCount })[key];
 
 function usageText(org: PlatformOrganizationDto, key: UsageKey): string {
-  if (org.planCode !== 'FREE') return String(totalCount(org, key));
+  if (org.planCode !== 'ESSENTIAL') return String(totalCount(org, key));
   const { count, limit } = usageValues(org, key);
   return limit === null ? String(totalCount(org, key)) : `${count}/${limit}`;
 }
 
 function usageClass(org: PlatformOrganizationDto, key: UsageKey): string {
-  if (org.planCode !== 'FREE') return '';
+  if (org.planCode !== 'ESSENTIAL') return '';
   const { count, limit } = usageValues(org, key);
   return limit !== null && count >= limit ? 'text-error font-weight-medium' : '';
 }
@@ -442,8 +442,9 @@ async function confirmFeatureGrant(): Promise<void> {
 
 const planFilterOptions = computed(() => [
   { title: t('platformAdmin.organizations.allPlans'), value: 'all' },
-  { title: t('platformAdmin.dashboard.plans.free'), value: 'FREE' },
-  { title: t('platformAdmin.dashboard.plans.premium'), value: 'PREMIUM' },
+  { title: t('platformAdmin.dashboard.plans.free'), value: 'ESSENTIAL' },
+  { title: t('platformAdmin.dashboard.plans.premium'), value: 'SOLO' },
+  { title: 'Business', value: 'BUSINESS' },
 ]);
 
 const filteredOrganizations = computed(() => {
@@ -457,7 +458,7 @@ const filteredOrganizations = computed(() => {
 
 const statCards = computed(() => {
   const list = organizations.value.filter(o => !o.isDemo);
-  const premium = list.filter(o => o.planCode === 'PREMIUM').length;
+  const premium = list.filter(o => o.planCode !== 'ESSENTIAL').length;
   return [
     { label: t('platformAdmin.dashboard.stats.organizations'), value: list.length, icon: 'mdi-domain', color: 'primary' },
     { label: t('platformAdmin.dashboard.stats.premiumOrganizations'), value: premium, icon: 'mdi-crown-outline', color: 'warning' },

@@ -200,7 +200,8 @@
       "paymentDelay": "Le paiement devra être effectué dans un délai de {days} jours maximum après réception de la facture.",
       "latePenalty": "Pénalités de retard",
       "recoveryFee": "Indemnité de recouvrement",
-      "thanks": "MERCI"
+      "thanks": "MERCI",
+      "brandingNote": "Créé avec CarDentRepair"
     }
   }
 }

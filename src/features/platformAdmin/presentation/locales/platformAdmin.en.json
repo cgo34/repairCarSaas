@@ -156,8 +156,8 @@
       },
       "plans": {
         "title": "Plan distribution",
-        "free": "Free",
-        "premium": "Premium"
+        "free": "Essentiel",
+        "premium": "Pro"
       },
       "signups": {
         "title": "Sign-ups (6 months)"

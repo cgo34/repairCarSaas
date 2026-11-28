@@ -10,10 +10,10 @@ export class SubscriptionService implements ISubscriptionService {
     organizationId: string,
   ): Promise<void> {
 
-    const freePlan = await this.subscriptionRepository.getPlanByCode('FREE');
+    const freePlan = await this.subscriptionRepository.getPlanByCode('ESSENTIAL');
 
     if (!freePlan) {
-      throw new Error('FREE plan not found');
+      throw new Error('ESSENTIAL plan not found');
     }
 
     await this.subscriptionRepository.createSubscription({

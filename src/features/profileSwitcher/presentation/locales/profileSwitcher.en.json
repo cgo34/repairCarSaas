@@ -6,7 +6,7 @@
     "empty": "No demo profiles. Run the seed script.",
     "loadError": "Unable to load profiles",
     "switchError": "Unable to switch profile",
-    "plan": { "FREE": "Free", "PREMIUM": "Premium" },
+    "plan": { "ESSENTIAL": "Essentiel", "SOLO": "Pro", "BUSINESS": "Business" },
     "roles": { "admin": "Administrator", "manager": "Manager", "technician": "Technician" },
     "actions": { "enter": "Enter", "backToGlobal": "Super Admin", "delete": "Delete profile" },
     "add": { "role": "Role", "label": "Profile name (optional)", "submit": "Add a profile" },

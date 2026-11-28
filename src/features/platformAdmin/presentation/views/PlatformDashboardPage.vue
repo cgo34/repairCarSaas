@@ -265,7 +265,7 @@ async function enter(profile: DemoProfileDto) {
                       v-if="org.plan"
                       size="small"
                       label
-                      :color="org.plan === 'PREMIUM' ? 'warning' : 'default'"
+                      :color="org.plan !== 'ESSENTIAL' ? 'warning' : 'default'"
                     >
                       {{ org.plan }}
                     </v-chip>
@@ -337,7 +337,7 @@ async function enter(profile: DemoProfileDto) {
                     v-if="org.plan"
                     size="small"
                     label
-                    :color="org.plan === 'PREMIUM' ? 'warning' : 'default'"
+                    :color="org.plan !== 'ESSENTIAL' ? 'warning' : 'default'"
                   >
                     {{ t(`profileSwitcher.plan.${org.plan}`, org.plan) }}
                   </v-chip>

@@ -84,7 +84,7 @@
                       <v-chip
                         size="x-small"
                         variant="tonal"
-                        :color="plan.code === 'PREMIUM' ? 'warning' : 'default'"
+                        :color="plan.code !== 'ESSENTIAL' ? 'warning' : 'default'"
                       >
                         {{ t('platformAdmin.plans.organizations', { n: plan.orgsCount }) }}
                       </v-chip>

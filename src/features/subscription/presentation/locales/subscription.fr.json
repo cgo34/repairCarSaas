@@ -11,7 +11,7 @@
       "subtitle": "Gérez votre abonnement, mettez à jour vos informations de paiement et consultez l'historique de vos factures.",
       "currentPlan": "Votre offre actuelle",
       "plan": {
-        "freeName": "Offre Free",
+        "freeName": "Offre Essentiel",
         "essentialName": "Offre Essentielle",
         "freeBadge": "Offre gratuite",
         "essentialBadge": "Offre de base",
@@ -47,7 +47,11 @@
         "invoiceEmailSending": "Envoi des factures par e-mail",
         "quoteToInvoice": "Transformation d'un devis en facture",
         "emailSending": "Envoi des devis par e-mail",
-        "carView": "Vue véhicule"
+        "carView": "Vue véhicule",
+        "hailMonitoring": "Alerte météo grêle",
+        "customPdfLogo": "Logo personnalisé sur les PDF",
+        "hidePdfBranding": "PDF sans mention CarDentRepair",
+        "bulkPdfExport": "Export PDF multiple"
       },
       "yourPlan": "Votre offre",
       "comingSoon": "Bientôt disponible",
@@ -98,7 +102,7 @@
           "f3": "Support par e-mail"
         },
         "premium": {
-          "name": "Premium",
+          "name": "Pro",
           "f1": "Tout Essentielle",
           "f2": "Statistiques avancées",
           "f3": "Support prioritaire"

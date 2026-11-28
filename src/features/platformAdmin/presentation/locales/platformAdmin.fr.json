@@ -156,8 +156,8 @@
       },
       "plans": {
         "title": "Répartition des plans",
-        "free": "Free",
-        "premium": "Premium"
+        "free": "Essentiel",
+        "premium": "Pro"
       },
       "signups": {
         "title": "Inscriptions (6 mois)"

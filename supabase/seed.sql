@@ -254,32 +254,54 @@ INSERT INTO public.hail_departments (id, code, name, lat, lon, country_code) VAL
 -- Data for Name: subscription_plans; Type: TABLE DATA; Schema: public; Owner: -
 --
 
-INSERT INTO public.subscription_plans (id, name, price_cents, stripe_price_id, description, created_at, code) VALUES ('3546caed-87ba-40ac-99ce-9e113e0afd52', 'free', 0, NULL, 'Plan gratuit avec fonctionnalités de base', '2025-05-04 12:37:34.815963+00', 'FREE');
-INSERT INTO public.subscription_plans (id, name, price_cents, stripe_price_id, description, created_at, code) VALUES ('9e3cf944-b22f-4ad8-87a0-2e579b3cd75b', 'premium', 4900, NULL, 'Plan premium : toutes les fonctionnalités', '2026-11-25 21:44:21.129043+00', 'PREMIUM');
+INSERT INTO public.subscription_plans (id, name, price_cents, stripe_price_id, description, created_at, code) VALUES ('3546caed-87ba-40ac-99ce-9e113e0afd52', 'essential', 0, NULL, 'Plan Essentiel : découverte avec quotas limités', '2025-05-04 12:37:34.815963+00', 'ESSENTIAL');
+INSERT INTO public.subscription_plans (id, name, price_cents, stripe_price_id, description, created_at, code) VALUES ('9e3cf944-b22f-4ad8-87a0-2e579b3cd75b', 'solo', 6900, NULL, 'Plan Pro : tout illimité, 3 utilisateurs, toutes les fonctionnalités', '2026-11-25 21:44:21.129043+00', 'SOLO');
+INSERT INTO public.subscription_plans (id, name, price_cents, stripe_price_id, description, created_at, code) VALUES ('b6d0c1de-7a52-4f0e-9c3a-5d2f8e1a4b60', 'business', 11900, NULL, 'Plan Business : équipe de 6 utilisateurs, siège supplémentaire en option', now(), 'BUSINESS');
 
 
 --
 -- Data for Name: plan_features; Type: TABLE DATA; Schema: public; Owner: -
 --
 
-INSERT INTO public.plan_features (plan_id, feature_key, value) VALUES ('3546caed-87ba-40ac-99ce-9e113e0afd52', 'max_seats', '2');
-INSERT INTO public.plan_features (plan_id, feature_key, value) VALUES ('3546caed-87ba-40ac-99ce-9e113e0afd52', 'quote_email_sending', 'false');
-INSERT INTO public.plan_features (plan_id, feature_key, value) VALUES ('3546caed-87ba-40ac-99ce-9e113e0afd52', 'car_view', 'false');
-INSERT INTO public.plan_features (plan_id, feature_key, value) VALUES ('3546caed-87ba-40ac-99ce-9e113e0afd52', 'quote_to_invoice', 'true');
-INSERT INTO public.plan_features (plan_id, feature_key, value) VALUES ('9e3cf944-b22f-4ad8-87a0-2e579b3cd75b', 'max_seats', '10');
-INSERT INTO public.plan_features (plan_id, feature_key, value) VALUES ('9e3cf944-b22f-4ad8-87a0-2e579b3cd75b', 'max_garages', 'null');
-INSERT INTO public.plan_features (plan_id, feature_key, value) VALUES ('9e3cf944-b22f-4ad8-87a0-2e579b3cd75b', 'max_quotes_per_month', 'null');
-INSERT INTO public.plan_features (plan_id, feature_key, value) VALUES ('9e3cf944-b22f-4ad8-87a0-2e579b3cd75b', 'max_invoices_per_month', 'null');
-INSERT INTO public.plan_features (plan_id, feature_key, value) VALUES ('9e3cf944-b22f-4ad8-87a0-2e579b3cd75b', 'quote_email_sending', 'true');
-INSERT INTO public.plan_features (plan_id, feature_key, value) VALUES ('9e3cf944-b22f-4ad8-87a0-2e579b3cd75b', 'car_view', 'true');
-INSERT INTO public.plan_features (plan_id, feature_key, value) VALUES ('9e3cf944-b22f-4ad8-87a0-2e579b3cd75b', 'quote_to_invoice', 'true');
-INSERT INTO public.plan_features (plan_id, feature_key, value) VALUES ('3546caed-87ba-40ac-99ce-9e113e0afd52', 'max_garages', '1');
-INSERT INTO public.plan_features (plan_id, feature_key, value) VALUES ('3546caed-87ba-40ac-99ce-9e113e0afd52', 'max_quotes_per_month', '10');
-INSERT INTO public.plan_features (plan_id, feature_key, value) VALUES ('3546caed-87ba-40ac-99ce-9e113e0afd52', 'max_invoices_per_month', '5');
-INSERT INTO public.plan_features (plan_id, feature_key, value) VALUES ('3546caed-87ba-40ac-99ce-9e113e0afd52', 'max_conversions_per_month', '3');
-INSERT INTO public.plan_features (plan_id, feature_key, value) VALUES ('9e3cf944-b22f-4ad8-87a0-2e579b3cd75b', 'max_conversions_per_month', 'null');
-INSERT INTO public.plan_features (plan_id, feature_key, value) VALUES ('3546caed-87ba-40ac-99ce-9e113e0afd52', 'invoice_email_sending', 'false');
-INSERT INTO public.plan_features (plan_id, feature_key, value) VALUES ('9e3cf944-b22f-4ad8-87a0-2e579b3cd75b', 'invoice_email_sending', 'true');
+INSERT INTO public.plan_features (plan_id, feature_key, value) VALUES ('3546caed-87ba-40ac-99ce-9e113e0afd52', 'max_seats', '1') ON CONFLICT (plan_id, feature_key) DO UPDATE SET value = EXCLUDED.value;
+INSERT INTO public.plan_features (plan_id, feature_key, value) VALUES ('3546caed-87ba-40ac-99ce-9e113e0afd52', 'max_garages', '1') ON CONFLICT (plan_id, feature_key) DO UPDATE SET value = EXCLUDED.value;
+INSERT INTO public.plan_features (plan_id, feature_key, value) VALUES ('3546caed-87ba-40ac-99ce-9e113e0afd52', 'max_quotes_per_month', '3') ON CONFLICT (plan_id, feature_key) DO UPDATE SET value = EXCLUDED.value;
+INSERT INTO public.plan_features (plan_id, feature_key, value) VALUES ('3546caed-87ba-40ac-99ce-9e113e0afd52', 'max_invoices_per_month', '3') ON CONFLICT (plan_id, feature_key) DO UPDATE SET value = EXCLUDED.value;
+INSERT INTO public.plan_features (plan_id, feature_key, value) VALUES ('3546caed-87ba-40ac-99ce-9e113e0afd52', 'max_conversions_per_month', '3') ON CONFLICT (plan_id, feature_key) DO UPDATE SET value = EXCLUDED.value;
+INSERT INTO public.plan_features (plan_id, feature_key, value) VALUES ('3546caed-87ba-40ac-99ce-9e113e0afd52', 'quote_to_invoice', 'true') ON CONFLICT (plan_id, feature_key) DO UPDATE SET value = EXCLUDED.value;
+INSERT INTO public.plan_features (plan_id, feature_key, value) VALUES ('3546caed-87ba-40ac-99ce-9e113e0afd52', 'car_view', 'false') ON CONFLICT (plan_id, feature_key) DO UPDATE SET value = EXCLUDED.value;
+INSERT INTO public.plan_features (plan_id, feature_key, value) VALUES ('3546caed-87ba-40ac-99ce-9e113e0afd52', 'quote_email_sending', 'false') ON CONFLICT (plan_id, feature_key) DO UPDATE SET value = EXCLUDED.value;
+INSERT INTO public.plan_features (plan_id, feature_key, value) VALUES ('3546caed-87ba-40ac-99ce-9e113e0afd52', 'invoice_email_sending', 'false') ON CONFLICT (plan_id, feature_key) DO UPDATE SET value = EXCLUDED.value;
+INSERT INTO public.plan_features (plan_id, feature_key, value) VALUES ('3546caed-87ba-40ac-99ce-9e113e0afd52', 'hail_monitoring', 'false') ON CONFLICT (plan_id, feature_key) DO UPDATE SET value = EXCLUDED.value;
+INSERT INTO public.plan_features (plan_id, feature_key, value) VALUES ('3546caed-87ba-40ac-99ce-9e113e0afd52', 'custom_pdf_logo', 'false') ON CONFLICT (plan_id, feature_key) DO UPDATE SET value = EXCLUDED.value;
+INSERT INTO public.plan_features (plan_id, feature_key, value) VALUES ('3546caed-87ba-40ac-99ce-9e113e0afd52', 'hide_pdf_branding', 'false') ON CONFLICT (plan_id, feature_key) DO UPDATE SET value = EXCLUDED.value;
+INSERT INTO public.plan_features (plan_id, feature_key, value) VALUES ('3546caed-87ba-40ac-99ce-9e113e0afd52', 'bulk_pdf_export', 'false') ON CONFLICT (plan_id, feature_key) DO UPDATE SET value = EXCLUDED.value;
+INSERT INTO public.plan_features (plan_id, feature_key, value) VALUES ('9e3cf944-b22f-4ad8-87a0-2e579b3cd75b', 'max_seats', '3') ON CONFLICT (plan_id, feature_key) DO UPDATE SET value = EXCLUDED.value;
+INSERT INTO public.plan_features (plan_id, feature_key, value) VALUES ('9e3cf944-b22f-4ad8-87a0-2e579b3cd75b', 'max_garages', 'null') ON CONFLICT (plan_id, feature_key) DO UPDATE SET value = EXCLUDED.value;
+INSERT INTO public.plan_features (plan_id, feature_key, value) VALUES ('9e3cf944-b22f-4ad8-87a0-2e579b3cd75b', 'max_quotes_per_month', 'null') ON CONFLICT (plan_id, feature_key) DO UPDATE SET value = EXCLUDED.value;
+INSERT INTO public.plan_features (plan_id, feature_key, value) VALUES ('9e3cf944-b22f-4ad8-87a0-2e579b3cd75b', 'max_invoices_per_month', 'null') ON CONFLICT (plan_id, feature_key) DO UPDATE SET value = EXCLUDED.value;
+INSERT INTO public.plan_features (plan_id, feature_key, value) VALUES ('9e3cf944-b22f-4ad8-87a0-2e579b3cd75b', 'max_conversions_per_month', 'null') ON CONFLICT (plan_id, feature_key) DO UPDATE SET value = EXCLUDED.value;
+INSERT INTO public.plan_features (plan_id, feature_key, value) VALUES ('9e3cf944-b22f-4ad8-87a0-2e579b3cd75b', 'quote_to_invoice', 'true') ON CONFLICT (plan_id, feature_key) DO UPDATE SET value = EXCLUDED.value;
+INSERT INTO public.plan_features (plan_id, feature_key, value) VALUES ('9e3cf944-b22f-4ad8-87a0-2e579b3cd75b', 'car_view', 'true') ON CONFLICT (plan_id, feature_key) DO UPDATE SET value = EXCLUDED.value;
+INSERT INTO public.plan_features (plan_id, feature_key, value) VALUES ('9e3cf944-b22f-4ad8-87a0-2e579b3cd75b', 'quote_email_sending', 'true') ON CONFLICT (plan_id, feature_key) DO UPDATE SET value = EXCLUDED.value;
+INSERT INTO public.plan_features (plan_id, feature_key, value) VALUES ('9e3cf944-b22f-4ad8-87a0-2e579b3cd75b', 'invoice_email_sending', 'true') ON CONFLICT (plan_id, feature_key) DO UPDATE SET value = EXCLUDED.value;
+INSERT INTO public.plan_features (plan_id, feature_key, value) VALUES ('9e3cf944-b22f-4ad8-87a0-2e579b3cd75b', 'hail_monitoring', 'true') ON CONFLICT (plan_id, feature_key) DO UPDATE SET value = EXCLUDED.value;
+INSERT INTO public.plan_features (plan_id, feature_key, value) VALUES ('b6d0c1de-7a52-4f0e-9c3a-5d2f8e1a4b60', 'max_seats', '6') ON CONFLICT (plan_id, feature_key) DO UPDATE SET value = EXCLUDED.value;
+INSERT INTO public.plan_features (plan_id, feature_key, value) VALUES ('b6d0c1de-7a52-4f0e-9c3a-5d2f8e1a4b60', 'max_garages', 'null') ON CONFLICT (plan_id, feature_key) DO UPDATE SET value = EXCLUDED.value;
+INSERT INTO public.plan_features (plan_id, feature_key, value) VALUES ('b6d0c1de-7a52-4f0e-9c3a-5d2f8e1a4b60', 'max_quotes_per_month', 'null') ON CONFLICT (plan_id, feature_key) DO UPDATE SET value = EXCLUDED.value;
+INSERT INTO public.plan_features (plan_id, feature_key, value) VALUES ('b6d0c1de-7a52-4f0e-9c3a-5d2f8e1a4b60', 'max_invoices_per_month', 'null') ON CONFLICT (plan_id, feature_key) DO UPDATE SET value = EXCLUDED.value;
+INSERT INTO public.plan_features (plan_id, feature_key, value) VALUES ('b6d0c1de-7a52-4f0e-9c3a-5d2f8e1a4b60', 'max_conversions_per_month', 'null') ON CONFLICT (plan_id, feature_key) DO UPDATE SET value = EXCLUDED.value;
+INSERT INTO public.plan_features (plan_id, feature_key, value) VALUES ('b6d0c1de-7a52-4f0e-9c3a-5d2f8e1a4b60', 'quote_to_invoice', 'true') ON CONFLICT (plan_id, feature_key) DO UPDATE SET value = EXCLUDED.value;
+INSERT INTO public.plan_features (plan_id, feature_key, value) VALUES ('b6d0c1de-7a52-4f0e-9c3a-5d2f8e1a4b60', 'car_view', 'true') ON CONFLICT (plan_id, feature_key) DO UPDATE SET value = EXCLUDED.value;
+INSERT INTO public.plan_features (plan_id, feature_key, value) VALUES ('b6d0c1de-7a52-4f0e-9c3a-5d2f8e1a4b60', 'quote_email_sending', 'true') ON CONFLICT (plan_id, feature_key) DO UPDATE SET value = EXCLUDED.value;
+INSERT INTO public.plan_features (plan_id, feature_key, value) VALUES ('b6d0c1de-7a52-4f0e-9c3a-5d2f8e1a4b60', 'invoice_email_sending', 'true') ON CONFLICT (plan_id, feature_key) DO UPDATE SET value = EXCLUDED.value;
+INSERT INTO public.plan_features (plan_id, feature_key, value) VALUES ('b6d0c1de-7a52-4f0e-9c3a-5d2f8e1a4b60', 'hail_monitoring', 'true') ON CONFLICT (plan_id, feature_key) DO UPDATE SET value = EXCLUDED.value;
+INSERT INTO public.plan_features (plan_id, feature_key, value) VALUES ('b6d0c1de-7a52-4f0e-9c3a-5d2f8e1a4b60', 'custom_pdf_logo', 'true') ON CONFLICT (plan_id, feature_key) DO UPDATE SET value = EXCLUDED.value;
+INSERT INTO public.plan_features (plan_id, feature_key, value) VALUES ('b6d0c1de-7a52-4f0e-9c3a-5d2f8e1a4b60', 'hide_pdf_branding', 'true') ON CONFLICT (plan_id, feature_key) DO UPDATE SET value = EXCLUDED.value;
+INSERT INTO public.plan_features (plan_id, feature_key, value) VALUES ('b6d0c1de-7a52-4f0e-9c3a-5d2f8e1a4b60', 'bulk_pdf_export', 'true') ON CONFLICT (plan_id, feature_key) DO UPDATE SET value = EXCLUDED.value;
+INSERT INTO public.plan_features (plan_id, feature_key, value) VALUES ('9e3cf944-b22f-4ad8-87a0-2e579b3cd75b', 'custom_pdf_logo', 'true') ON CONFLICT (plan_id, feature_key) DO UPDATE SET value = EXCLUDED.value;
+INSERT INTO public.plan_features (plan_id, feature_key, value) VALUES ('9e3cf944-b22f-4ad8-87a0-2e579b3cd75b', 'hide_pdf_branding', 'true') ON CONFLICT (plan_id, feature_key) DO UPDATE SET value = EXCLUDED.value;
+INSERT INTO public.plan_features (plan_id, feature_key, value) VALUES ('9e3cf944-b22f-4ad8-87a0-2e579b3cd75b', 'bulk_pdf_export', 'true') ON CONFLICT (plan_id, feature_key) DO UPDATE SET value = EXCLUDED.value;
 
 
 --
@@ -294,5 +316,4 @@ INSERT INTO public.repair_types (id, name, code) VALUES ('9c3663dc-8559-43eb-b6d
 --
 -- PostgreSQL database dump complete
 --
-
 

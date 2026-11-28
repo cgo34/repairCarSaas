@@ -5,6 +5,7 @@
       class="pa-0"
     >
       <HailAlertWidget
+        v-if="can('hail_monitoring')"
         compact
         class="mb-4"
       />
