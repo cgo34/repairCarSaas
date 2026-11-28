@@ -116,8 +116,16 @@
                   mdi-domain
                 </v-icon>
               </v-avatar>
-              <div class="font-weight-medium">
+              <div class="font-weight-medium d-flex align-center ga-2">
                 {{ item.name }}
+                <v-chip
+                  v-if="item.isDemo"
+                  color="orange"
+                  size="small"
+                  variant="tonal"
+                >
+                  {{ t('platformAdmin.organizations.demo') }}
+                </v-chip>
               </div>
             </div>
           </template>
@@ -130,20 +138,6 @@
             >
               {{ item.planCode === 'BUSINESS' ? 'Business' : item.planCode === 'PRO' ? t('platformAdmin.dashboard.plans.premium') : t('platformAdmin.dashboard.plans.free') }}
             </v-chip>
-          </template>
-
-          <template #item.isDemo="{ item }">
-            <v-avatar
-              :color="item.isDemo ? 'success' : 'error'"
-              size="28"
-              variant="tonal"
-              :aria-label="t('platformAdmin.organizations.demo')"
-            >
-              <v-icon
-                :icon="item.isDemo ? 'mdi-check' : 'mdi-close'"
-                size="18"
-              />
-            </v-avatar>
           </template>
 
           <template #item.membersCount="{ item }">
@@ -347,7 +341,6 @@ const hideDemo = ref(false);
 const headers = computed(() => [
   { title: t('platformAdmin.dashboard.recent.name'), align: 'start', key: 'name' },
   { title: t('platformAdmin.dashboard.recent.plan'), key: 'planCode' },
-  { title: t('platformAdmin.organizations.demo'), key: 'isDemo', align: 'center' },
   { title: t('platformAdmin.dashboard.recent.members'), key: 'membersCount', align: 'start' },
   { title: t('platformAdmin.dashboard.recent.garages'), key: 'garagesCount', align: 'start' },
   { title: t('platformAdmin.dashboard.stats.quotes'), key: 'quotesCount', align: 'start' },
