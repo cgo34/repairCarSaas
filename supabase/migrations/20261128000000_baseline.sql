@@ -599,7 +599,7 @@ begin
   end if;
 
   v_end_date := case p_duration
-    when 'minute'    then now() + interval '1 minute'
+    when 'minute'    then now() + interval '5 minutes'
     when 'week'      then now() + interval '7 days'
     when 'month'     then now() + interval '1 month'
     when 'unlimited' then null
