@@ -46,6 +46,8 @@ export function createUseSubscriptionSeats(deps: UseSubscriptionSeatsDependencie
   const seatLimitReached = computed(() => seatsLimit.value > 0 && seatsUsed.value >= seatsLimit.value);
   const planCode = computed(() => subscriptionState.subscription.value?.subscriptionPlan?.code ?? 'ESSENTIAL');
   const isFreePlan = computed(() => planCode.value === 'ESSENTIAL');
+  const startDate = computed(() => subscriptionState.subscription.value?.startDate ?? null);
+  const endDate = computed(() => subscriptionState.subscription.value?.endDate ?? null);
 
   const load = async () => {
     const orgId = authState.userContext.value?.organization.id;
@@ -76,6 +78,6 @@ export function createUseSubscriptionSeats(deps: UseSubscriptionSeatsDependencie
     garagesUsed, garagesLimit,
     quotesUsed, quotesLimit, invoicesUsed, invoicesLimit,
         conversionsUsed, conversionsLimit,
-    features, isFreePlan, planCode, load,
+    features, isFreePlan, planCode, startDate, endDate, load,
   };
 }

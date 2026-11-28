@@ -11,12 +11,21 @@
       "subtitle": "Gérez votre abonnement, mettez à jour vos informations de paiement et consultez l'historique de vos factures.",
       "currentPlan": "Votre offre actuelle",
       "plan": {
-        "freeName": "Offre Essentiel",
-        "essentialName": "Offre Essentielle",
-        "freeBadge": "Offre gratuite",
-        "essentialBadge": "Offre de base",
-        "freeDescription": "Offre d'inscription avec fonctionnalités limitées.",
-        "essentialDescription": "Toutes les fonctionnalités essentielles pour gérer vos devis, factures et garages."
+        "name": {
+          "ESSENTIAL": "Offre Essentiel",
+          "PRO": "Offre Pro",
+          "BUSINESS": "Offre Business"
+        },
+        "badge": {
+          "ESSENTIAL": "Offre gratuite",
+          "PRO": "Offre payante",
+          "BUSINESS": "Offre payante"
+        },
+        "description": {
+          "ESSENTIAL": "Offre d'inscription avec fonctionnalités limitées.",
+          "PRO": "Toutes les fonctionnalités pour une petite équipe : vue voiture, envoi par e-mail, export PDF.",
+          "BUSINESS": "Pour les équipes qui grandissent : plus d'utilisateurs et toutes les fonctionnalités."
+        }
       },
       "changePlan": "Changer d'offre",
       "pricing": "Tarification",
@@ -42,6 +51,8 @@
         "invoice": "facture",
         "invoices": "factures",
         "perMonth": "par mois",
+        "unlimitedMasc": "illimités",
+        "unlimitedFem": "illimitées",
         "conversion": "conversion devis en facture",
         "conversions": "conversions devis en facture",
         "invoiceEmailSending": "Envoi des factures par e-mail",

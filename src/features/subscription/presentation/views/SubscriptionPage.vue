@@ -114,17 +114,17 @@
               </v-avatar>
               <div>
                 <div class="d-flex align-center ga-2 mb-1">
-                  <span class="text-h6 font-weight-bold">{{ isFreePlan ? t('subscription.page.plan.freeName') : t('subscription.page.plan.essentialName') }}</span>
+                  <span class="text-h6 font-weight-bold">{{ t(`subscription.page.plan.name.${planCode}`) }}</span>
                   <v-chip
                     size="x-small"
                     color="primary"
                     variant="tonal"
                   >
-                    {{ isFreePlan ? t('subscription.page.plan.freeBadge') : t('subscription.page.plan.essentialBadge') }}
+                    {{ t(`subscription.page.plan.badge.${planCode}`) }}
                   </v-chip>
                 </div>
                 <div class="text-body-2 text-medium-emphasis">
-                  {{ isFreePlan ? t('subscription.page.plan.freeDescription') : t('subscription.page.plan.essentialDescription') }}
+                  {{ t(`subscription.page.plan.description.${planCode}`) }}
                 </div>
                 <v-btn
                   class="mt-3"
@@ -147,19 +147,16 @@
               {{ t('subscription.page.pricing') }}
             </div>
             <div class="text-h4 font-weight-bold mb-1">
-              {{ isFreePlan ? formatCurrency(0) : formatCurrency(29) }}
+              {{ formatCurrency(PLAN_PRICES[planCode] ?? 0) }}
             </div>
             <div class="text-caption text-medium-emphasis mb-1">
-              <template v-if="isFreePlan">
-                <div>{{ t('subscription.page.seatsIncluded', { count: seatsLimit }) }}</div>
-                <div class="text-no-wrap">
-                  {{ t('subscription.page.extraSeatPrice', { price: formatCurrency(29) }) }}
-                </div>
-              </template>
-              <template v-else>
-                {{ t('subscription.page.perUserMonth') }}
-              </template>
-            </div>
+              <div>{{ t('subscription.page.seatsIncluded', { count: seatsLimit }) }}</div>
+              <div
+                v-if="planCode === 'BUSINESS'"
+                class="text-no-wrap"
+              >
+                {{ t('subscription.page.extraSeatPrice', { price: formatCurrency(EXTRA_SEAT_PRICE) }) }}
+              </div>            </div>
             <div class="text-caption text-medium-emphasis">
               {{ isFreePlan ? t('subscription.page.noBilling') : t('subscription.page.monthlyBilling') }}
             </div>
@@ -555,16 +552,19 @@ const factures = computed(() => invoiceSamples.map(invoice => ({
 
 const offerDetails = computed(() => [
   { icon: 'mdi-calendar-outline',       label: t('subscription.page.details.type'), value: isFreePlan.value ? t('subscription.page.details.free') : t('subscription.page.details.monthly') },
-  { icon: 'mdi-calendar-start-outline', label: t('subscription.page.details.start'),      value: longDate('2025-03-15') },
-  { icon: 'mdi-calendar-end-outline',   label: t('subscription.page.details.end'),        value: isFreePlan.value ? t('subscription.page.details.none') : longDate('2025-06-14') },
-  { icon: 'mdi-clock-outline',          label: t('subscription.page.details.nextDebit'), value: isFreePlan.value ? t('subscription.page.details.noneMasc') : longDate('2025-06-15') },
+  { icon: 'mdi-calendar-start-outline', label: t('subscription.page.details.start'),      value: startDate.value ? longDate(startDate.value) : t('subscription.page.details.none') },
+  { icon: 'mdi-calendar-end-outline',   label: t('subscription.page.details.end'),        value: endDate.value ? longDate(endDate.value) : t('subscription.page.details.none') },
+  { icon: 'mdi-clock-outline',          label: t('subscription.page.details.nextDebit'), value: t('subscription.page.details.noneMasc') },
 ])
 
 const {
   seatsUsed, seatsLimit, garagesUsed, garagesLimit,
   quotesUsed, quotesLimit, invoicesUsed, invoicesLimit, conversionsUsed, conversionsLimit,
-  features, isFreePlan, planCode, load,
+  features, isFreePlan, planCode, startDate, endDate, load,
 } = useSubscriptionSeats()
+
+const PLAN_PRICES: Record<string, number> = { ESSENTIAL: 0, PRO: 69, BUSINESS: 119 }
+const EXTRA_SEAT_PRICE = 29
 
 const NEAR_LIMIT_PERCENT = 80
 
@@ -599,19 +599,20 @@ const nearLimitLabels = computed(() =>
 )
 
 // null = illimité
-const limitText = (key: string, singular: string, plural: string) => {
+const limitText = (key: string, singular: string, plural: string, feminine = false, perMonth = false) => {
   const value = features.value[key]
-  if (typeof value === 'number') return `${value} ${value > 1 ? plural : singular}`
-  return `${t('subscription.page.kpi.unlimited')} ${plural}`
+  const suffix = perMonth ? ` ${t('subscription.page.feature.perMonth')}` : ''
+  if (typeof value === 'number') return `${value} ${value > 1 ? plural : singular}${suffix}`
+  const unlimitedLabel = t(feminine ? 'subscription.page.feature.unlimitedFem' : 'subscription.page.feature.unlimitedMasc')
+  return `${plural.charAt(0).toUpperCase()}${plural.slice(1)}${suffix} (${unlimitedLabel})`
 }
 
 const includedFeatures = computed(() => [
   { key: 'max_seats', enabled: true, label: limitText('max_seats', t('subscription.page.feature.user'), t('subscription.page.feature.users')) },
   { key: 'max_garages', enabled: true, label: limitText('max_garages', t('subscription.page.feature.garage'), t('subscription.page.feature.garages')) },
-  { key: 'max_quotes_per_month', enabled: true, label: `${limitText('max_quotes_per_month', t('subscription.page.feature.quote'), t('subscription.page.feature.quotes'))} ${t('subscription.page.feature.perMonth')}` },
-  { key: 'max_invoices_per_month', enabled: true, label: `${limitText('max_invoices_per_month', t('subscription.page.feature.invoice'), t('subscription.page.feature.invoices'))} ${t('subscription.page.feature.perMonth')}` },
-  { key: 'quote_to_invoice', enabled: features.value.quote_to_invoice === true, label: t('subscription.page.feature.quoteToInvoice') },
-  { key: 'max_conversions_per_month', enabled: features.value.quote_to_invoice === true, label: `${limitText('max_conversions_per_month', t('subscription.page.feature.conversion'), t('subscription.page.feature.conversions'))} ${t('subscription.page.feature.perMonth')}` },
+  { key: 'max_quotes_per_month', enabled: true, label: limitText('max_quotes_per_month', t('subscription.page.feature.quote'), t('subscription.page.feature.quotes'), false, true) },
+  { key: 'max_invoices_per_month', enabled: true, label: limitText('max_invoices_per_month', t('subscription.page.feature.invoice'), t('subscription.page.feature.invoices'), true, true) },
+  { key: 'max_conversions_per_month', enabled: features.value.quote_to_invoice === true, label: limitText('max_conversions_per_month', t('subscription.page.feature.conversion'), t('subscription.page.feature.conversions'), true, true) },
   { key: 'quote_email_sending', enabled: features.value.quote_email_sending === true, label: t('subscription.page.feature.emailSending') },
   { key: 'invoice_email_sending', enabled: features.value.invoice_email_sending === true, label: t('subscription.page.feature.invoiceEmailSending') },
   { key: 'car_view', enabled: features.value.car_view === true, label: t('subscription.page.feature.carView') },

@@ -11,12 +11,21 @@
       "subtitle": "Manage your subscription, update your payment details and view your invoice history.",
       "currentPlan": "Your current plan",
       "plan": {
-        "freeName": "Essentiel plan",
-        "essentialName": "Essential plan",
-        "freeBadge": "Free plan",
-        "essentialBadge": "Base plan",
-        "freeDescription": "Sign-up plan with limited features.",
-        "essentialDescription": "All the essential features to manage your quotes, invoices and garages."
+        "name": {
+          "ESSENTIAL": "Essential plan",
+          "PRO": "Pro plan",
+          "BUSINESS": "Business plan"
+        },
+        "badge": {
+          "ESSENTIAL": "Free plan",
+          "PRO": "Paid plan",
+          "BUSINESS": "Paid plan"
+        },
+        "description": {
+          "ESSENTIAL": "Sign-up plan with limited features.",
+          "PRO": "All the features for a small team: car view, email sending, PDF export.",
+          "BUSINESS": "For growing teams: more users and all the features."
+        }
       },
       "changePlan": "Change plan",
       "pricing": "Pricing",
@@ -42,6 +51,8 @@
         "invoice": "invoice",
         "invoices": "invoices",
         "perMonth": "per month",
+        "unlimitedMasc": "unlimited",
+        "unlimitedFem": "unlimited",
         "conversion": "quote-to-invoice conversion",
         "conversions": "quote-to-invoice conversions",
         "invoiceEmailSending": "Send invoices by email",
