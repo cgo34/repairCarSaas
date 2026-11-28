@@ -76,7 +76,7 @@
           "BUSINESS": "Business plan"
         },
         "durations": {
-          "minute": "1 minute (test)",
+          "minute": "5 minutes (test)",
           "week": "1 week",
           "month": "1 month",
           "unlimited": "Unlimited"
