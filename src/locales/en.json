@@ -15,7 +15,7 @@
       "organizationSettings": "Organization",
       "pricing": "Pricing",
       "subscription": "Subscription",
-      "premium": "Premium",
+      "premium": "Pro",
       "home": "Home",
       "weather": "Weather"
     },
@@ -30,8 +30,8 @@
     "saved": "Saved",
     "cancel": "Cancel",
     "featureGate": {
-      "premiumTitle": "Premium feature",
-      "premiumHint": "Available with the Premium plan."
+      "premiumTitle": "Pro feature",
+      "premiumHint": "Available with the Pro and Business plans."
     },
     "planLimit": {
       "garages": "You have reached your plan's limit of {limit} garage(s).",
@@ -51,7 +51,7 @@
         "garages": "garages",
         "members": "users"
       },
-      "upgradeHint": "Upgrade to Premium to lift this limit.",
+      "upgradeHint": "Upgrade to Pro to lift this limit.",
       "upgrade": "Manage subscription"
     },
     "reset": "Reset",

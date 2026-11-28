@@ -1,4 +1,5 @@
 import { OrganizationProfileDto } from '@/features/organizations/application/dtos/OrganizationProfileDto';
+import type { PdfRenderOptions } from '@/shared/application/ports/IPdfGenerator';
 import { LineItemDto } from '@/features/lineItems/application/dtos/LineItemDto';
 import { QuoteDto } from '@/features/quotes/application/dtos/QuoteDto';
 import { i18n } from '@/app/i18n';
@@ -8,7 +9,7 @@ import { translateCode } from '@/app/i18n/translateCode';
 const t = (key: string, params: Record<string, unknown> = {}): string =>
   i18n.global.t(`quotes.pdf.${key}`, params) as string;
 
-export const buildQuoteHtmlTemplate = (quote: QuoteDto, lines: LineItemDto[], company: OrganizationProfileDto | null): string => {
+export const buildQuoteHtmlTemplate = (quote: QuoteDto, lines: LineItemDto[], company: OrganizationProfileDto | null, options: PdfRenderOptions = { showBranding: true }): string => {
   const c = company ?? {} as Partial<OrganizationProfileDto>;
 
   const totalHT = lines.reduce((sum, l) => sum + l.price, 0);
@@ -274,6 +275,12 @@ export const buildQuoteHtmlTemplate = (quote: QuoteDto, lines: LineItemDto[], co
       letter-spacing: 2px;
       color: #1a1a2e;
     }
+    .branding {
+      text-align: center;
+      padding: 0 40px 12px;
+      font-size: 9px;
+      color: #9a9aa8;
+    }
   </style>
 </head>
 <body>
@@ -389,6 +396,7 @@ export const buildQuoteHtmlTemplate = (quote: QuoteDto, lines: LineItemDto[], co
   </div>
 
   <div class="merci">${t('thanks')}</div>
+  ${options.showBranding ? `<div class="branding">${t('brandingNote')}</div>` : ''}
 
 </div>
 </body>

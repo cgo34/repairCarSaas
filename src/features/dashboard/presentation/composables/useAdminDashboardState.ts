@@ -102,7 +102,8 @@ export function createUseAdminDashboardState(deps: UseAdminDashboardStateDepende
   const firstName = computed(() => authState.userContext.value?.firstName ?? '');
   const subscription = computed(() => subscriptionState.subscription.value);
   const planName = computed(() => subscription.value?.subscriptionPlan?.name ?? 'Free');
-  const isFreePlan = computed(() => (subscription.value?.subscriptionPlan?.code ?? 'FREE') === 'FREE');
+  const planCode = computed(() => subscription.value?.subscriptionPlan?.code ?? 'ESSENTIAL');
+  const isFreePlan = computed(() => (subscription.value?.subscriptionPlan?.code ?? 'ESSENTIAL') === 'ESSENTIAL');
   const seatsLimit = computed(() => subscription.value?.seatsLimit ?? 0);
   const seatsUsed = computed(() => totalUsers.value);
   const seatLimitReached = computed(() => seatsLimit.value > 0 && seatsUsed.value >= seatsLimit.value);
@@ -202,6 +203,7 @@ export function createUseAdminDashboardState(deps: UseAdminDashboardStateDepende
     organizationName,
     firstName,
     planName,
+    planCode,
     isFreePlan,
     seatsLimit,
     seatsUsed,

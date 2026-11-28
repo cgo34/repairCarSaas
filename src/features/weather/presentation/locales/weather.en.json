@@ -5,6 +5,8 @@
       "title": "Hail monitoring",
       "subtitle": "France · {count} department monitored | France · {count} departments monitored",
       "updatedAt": "updated {date}",
+      "lockedTitle": "Hail alerts are a Pro feature",
+      "lockedText": "Upgrade to the Pro or Business plan to monitor hail alerts.",
       "refresh": "Refresh",
       "search": "Search a department...",
       "kpi": {

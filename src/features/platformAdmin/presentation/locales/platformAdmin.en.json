@@ -67,10 +67,14 @@
         "markedSuccess": "{name} is now a demo organization.",
         "unmarkedSuccess": "{name} is no longer a demo organization."
       },
-      "grantPremium": {
-        "menu": "Offer Premium",
-        "title": "Offer Premium",
-        "description": "Choose how long {name} gets the Premium plan for free.",
+      "grantPlan": {
+        "menu": "Offer a plan",
+        "title": "Offer a plan",
+        "description": "Choose the plan and how long {name} gets it for free.",
+        "plans": {
+          "PRO": "Pro plan",
+          "BUSINESS": "Business plan"
+        },
         "durations": {
           "minute": "1 minute (test)",
           "week": "1 week",
@@ -79,7 +83,7 @@
         },
         "confirm": "Offer",
         "cancel": "Cancel",
-        "success": "Premium offered to {name}."
+        "success": "{plan} plan offered to {name}."
       },
       "grantFeature": {
         "menu": "Offer a feature",
@@ -156,8 +160,8 @@
       },
       "plans": {
         "title": "Plan distribution",
-        "free": "Free",
-        "premium": "Premium"
+        "free": "Essentiel",
+        "premium": "Pro"
       },
       "signups": {
         "title": "Sign-ups (6 months)"

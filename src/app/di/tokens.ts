@@ -100,7 +100,7 @@ const SYMBOLS = {
     PlatformAdmin: {
       GetPlatformStatsUseCase: Symbol.for(SYMBOL_NAMES.GET_PLATFORM_STATS_USE_CASE),
       ListPlatformOrganizationsUseCase: Symbol.for(SYMBOL_NAMES.LIST_PLATFORM_ORGANIZATIONS_USE_CASE),
-      GrantPremiumUseCase: Symbol.for(SYMBOL_NAMES.GRANT_PREMIUM_USE_CASE),
+      GrantPlanUseCase: Symbol.for(SYMBOL_NAMES.GRANT_PLAN_USE_CASE),
       GrantFeatureUseCase: Symbol.for(SYMBOL_NAMES.GRANT_FEATURE_USE_CASE),
       SetOrganizationDemoUseCase: Symbol.for(SYMBOL_NAMES.SET_ORGANIZATION_DEMO_USE_CASE),
       ListPlatformUsersUseCase: Symbol.for(SYMBOL_NAMES.LIST_PLATFORM_USERS_USE_CASE),
@@ -179,7 +179,6 @@ const SYMBOLS = {
       GetInvoiceUseCase: Symbol.for(SYMBOL_NAMES.GET_INVOICE_USE_CASE),
       GetInvoicesUseCase: Symbol.for(SYMBOL_NAMES.GET_INVOICES_USE_CASE),
       CountInvoicesThisMonthUseCase: Symbol.for(SYMBOL_NAMES.COUNT_INVOICES_THIS_MONTH_USE_CASE),
-      CountConversionsThisMonthUseCase: Symbol.for(SYMBOL_NAMES.COUNT_CONVERSIONS_THIS_MONTH_USE_CASE),
       ViewInvoiceUseCase: Symbol.for(SYMBOL_NAMES.VIEW_INVOICE_USE_CASE),
       CreateInvoiceUseCase: Symbol.for(SYMBOL_NAMES.CREATE_INVOICE_USE_CASE),
       InsertInvoiceUseCase: Symbol.for(SYMBOL_NAMES.INSERT_INVOICE_USE_CASE),

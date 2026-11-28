@@ -97,6 +97,7 @@
             <span>{{ $t('common.nav.invoices') }}</span>
           </v-btn>
           <v-btn
+            v-if="can('hail_monitoring')"
             value="weather"
             to="/weather"
           >
@@ -157,7 +158,7 @@ const {
 const { mobile } = useDisplay();
 const activeBottomNav = ref(route.name);
 
-const { isLimitReached } = useFeatureAccess();
+const { isLimitReached, can } = useFeatureAccess();
 const { quotesUsed, invoicesUsed, load: loadPlanUsage } = usePlanUsage();
 const newQuoteDisabled = computed(() =>
   isLimitReached('max_quotes_per_month', quotesUsed.value)

@@ -2,14 +2,16 @@ import { OrganizationProfileDto } from '@/features/organizations/application/dto
 import { InvoiceDto } from '@/features/invoices/application/dtos/InvoiceDto'
 import { LineItemDto } from '@/features/lineItems/application/dtos/LineItemDto'
 import { QuoteDto } from '@/features/quotes/application/dtos/QuoteDto'
-import { IPdfGenerator } from '@/shared/application/ports/IPdfGenerator'
+import { IPdfGenerator, type PdfRenderOptions } from '@/shared/application/ports/IPdfGenerator'
 import html2pdf from 'html2pdf.js'
 import { buildInvoiceHtmlTemplate } from '@/features/invoices/infrastructure/pdf/invoiceTemplate'
 import { buildQuoteHtmlTemplate } from '@/features/quotes/infrastructure/pdf/quoteTemplate'
 
 export class Html2PdfGenerator implements IPdfGenerator {
+  constructor(private readonly renderOptions: () => PdfRenderOptions = () => ({ showBranding: true })) {}
+
   async generate(quote: QuoteDto, lines: LineItemDto[], company: OrganizationProfileDto | null): Promise<string> {
-    const html = buildQuoteHtmlTemplate(quote, lines, company)
+    const html = buildQuoteHtmlTemplate(quote, lines, company, this.renderOptions())
 
     const blob = await html2pdf()
       .set({
@@ -25,7 +27,7 @@ export class Html2PdfGenerator implements IPdfGenerator {
   }
 
   async generateInvoice(invoice: InvoiceDto, lines: LineItemDto[], company: OrganizationProfileDto | null): Promise<string> {
-    const html = buildInvoiceHtmlTemplate(invoice, lines, company)
+    const html = buildInvoiceHtmlTemplate(invoice, lines, company, this.renderOptions())
 
     const blob = await html2pdf()
       .set({

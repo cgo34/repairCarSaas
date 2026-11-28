@@ -253,7 +253,8 @@
           <v-btn
             variant="outlined"
             prepend-icon="mdi-download-outline"
-            :disabled="selectedInvoices.length === 0"
+            :disabled="selectedInvoices.length === 0 || !can('bulk_pdf_export')"
+            :title="can('bulk_pdf_export') ? undefined : t('common.featureGate.premiumTitle')"
             :loading="downloading"
             @click="onBulkDownload"
           >

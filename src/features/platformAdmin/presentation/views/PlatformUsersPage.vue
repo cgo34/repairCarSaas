@@ -128,7 +128,17 @@
           </template>
 
           <template #item.organizationName="{ item }">
-            {{ item.organizationName ?? '—' }}
+            <div class="d-flex align-center ga-2">
+              {{ item.organizationName ?? '—' }}
+              <v-chip
+                v-if="item.isDemo"
+                color="orange"
+                size="small"
+                variant="tonal"
+              >
+                {{ t('platformAdmin.users.demo') }}
+              </v-chip>
+            </div>
           </template>
 
           <template #item.role="{ item }">
@@ -139,20 +149,6 @@
             >
               {{ roleLabel(item.role) }}
             </v-chip>
-          </template>
-
-          <template #item.isDemo="{ item }">
-            <v-avatar
-              :color="item.isDemo ? 'success' : 'error'"
-              size="28"
-              variant="tonal"
-              :aria-label="t('platformAdmin.users.demo')"
-            >
-              <v-icon
-                :icon="item.isDemo ? 'mdi-check' : 'mdi-close'"
-                size="18"
-              />
-            </v-avatar>
           </template>
 
           <template #item.isBlocked="{ item }">
@@ -190,7 +186,6 @@ const hideDemo = ref(false);
 const headers = computed(() => [
   { title: t('platformAdmin.users.user'), align: 'start', key: 'fullName' },
   { title: t('platformAdmin.users.organization'), key: 'organizationName' },
-  { title: t('platformAdmin.users.demo'), key: 'isDemo', align: 'center' },
   { title: t('platformAdmin.users.role'), key: 'role' },
   { title: t('platformAdmin.users.status'), key: 'isBlocked' },
   { title: t('platformAdmin.users.createdAt'), key: 'createdAt' },

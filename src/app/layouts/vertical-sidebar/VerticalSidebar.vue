@@ -92,7 +92,7 @@
 
       <!-- UPGRADE (masqué) -->
       <!-- <div
-        v-if="userContext?.subscription?.plan === 'free'"
+        v-if="userContext?.subscription?.plan === 'essential'"
         class="pa-4"
       >
         <UpgradePlanCard />
@@ -130,6 +130,7 @@ import { useCustomizerState } from '@/app/layouts/useCustomizerState';
 import { filterMenuByRole } from '@/app/layouts/menu/filterMenuByRole';
 import { hailActiveCount } from '@/features/weather/presentation/composables/useHailMonitoringState';
 import { useOrganizationProfileCompleteness } from '@/features/organizations/composition/useOrganizationProfileCompleteness';
+import { useFeatureAccess } from '@/features/featureAccess/composition/useFeatureAccess';
 
 import { menu } from '@/app/layouts/vertical-sidebar/menu/adminMenu';
 import { superAdminMenu } from '@/app/layouts/vertical-sidebar/menu/superAdminMenu';
@@ -147,6 +148,7 @@ const authState = container.get<IAuthState>(
 );
 
 const { userContext } = authState;
+const { can } = useFeatureAccess();
 const { isComplete: profileComplete, refresh: refreshProfileCompleteness } = useOrganizationProfileCompleteness();
 
 const { mobile } = useDisplay()
@@ -170,7 +172,9 @@ const sidebarMenu = computed(() => {
   }
 
   const role = userContext.value?.membership?.role ?? '';
-  const filtered = filterMenuByRole(menu, role);
+  const filtered = filterMenuByRole(menu, role).filter(
+    item => item.to !== '/weather' || can('hail_monitoring'),
+  );
 
   // Injecter le badge dynamique sur l'entrée Météo grêle
   return filtered.map(item => {
