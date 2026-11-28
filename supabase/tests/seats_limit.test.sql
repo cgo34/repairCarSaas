@@ -1,7 +1,7 @@
--- max_seats enforced on organization_members (FREE = 2, Premium = 10).
+-- max_seats enforced on organization_members (FREE = 1, Premium (Pro) = 3).
 -- Pending members count; blocked/archived do not. Fixtures are rolled back.
 begin;
-select plan(9);
+select plan(8);
 
 insert into auth.users (id, email) values
   ('f0000000-0000-0000-0000-000000000001', 'seat1@test.invalid'),
@@ -16,29 +16,22 @@ insert into public.organizations (id, name, owner_user_id) values
 insert into public.subscriptions (organization_id, plan_id, status, source, start_date)
 select o.id, p.id, 'active', 'manual', now()
 from (values
-  ('f1000000-0000-0000-0000-000000000001'::uuid, 'FREE'),
-  ('f1000000-0000-0000-0000-000000000002'::uuid, 'PREMIUM')
+  ('f1000000-0000-0000-0000-000000000001'::uuid, 'ESSENTIAL'),
+  ('f1000000-0000-0000-0000-000000000002'::uuid, 'PRO')
 ) as o(id, plan_code)
 join public.subscription_plans p on p.code = o.plan_code;
 
 select is(
   public.org_limit('f1000000-0000-0000-0000-000000000001', 'max_seats'),
-  2,
-  'FREE plan allows 2 seats'
+  1,
+  'FREE plan allows 1 seat'
 );
 
 select lives_ok(
   $$ insert into public.organization_members (id, user_id, organization_id, role, status)
      values ('f2000000-0000-0000-0000-000000000001', 'f0000000-0000-0000-0000-000000000001',
-             'f1000000-0000-0000-0000-000000000001', 'admin', 'active') $$,
-  'first seat is accepted'
-);
-
-select lives_ok(
-  $$ insert into public.organization_members (id, user_id, organization_id, role, status)
-     values ('f2000000-0000-0000-0000-000000000002', 'f0000000-0000-0000-0000-000000000002',
-             'f1000000-0000-0000-0000-000000000001', 'technician', 'pending') $$,
-  'second seat (pending) is accepted'
+             'f1000000-0000-0000-0000-000000000001', 'admin', 'pending') $$,
+  'first seat (pending) is accepted'
 );
 
 select throws_like(
@@ -46,7 +39,7 @@ select throws_like(
      values ('f2000000-0000-0000-0000-000000000003', 'f0000000-0000-0000-0000-000000000003',
              'f1000000-0000-0000-0000-000000000001', 'technician', 'active') $$,
   'PLAN_LIMIT_SEATS%',
-  'third seat is rejected because the pending member counts'
+  'second seat is rejected because the pending member counts'
 );
 
 select lives_ok(
@@ -65,7 +58,7 @@ select throws_like(
 
 select lives_ok(
   $$ update public.organization_members set status = 'active'
-     where id = 'f2000000-0000-0000-0000-000000000002' $$,
+     where id = 'f2000000-0000-0000-0000-000000000001' $$,
   'pending -> active does not change the seat count'
 );
 
@@ -79,8 +72,8 @@ select lives_ok(
 
 select is(
   public.org_limit('f1000000-0000-0000-0000-000000000002', 'max_seats'),
-  10,
-  'Premium plan allows 10 seats'
+  3,
+  'Premium plan allows 3 seats'
 );
 
 select * from finish();

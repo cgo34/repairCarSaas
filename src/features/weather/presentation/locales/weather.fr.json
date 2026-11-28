@@ -7,6 +7,8 @@
       "title": "Surveillance grêle",
       "subtitle": "France · {count} département surveillé | France · {count} départements surveillés",
       "updatedAt": "mis à jour {date}",
+      "lockedTitle": "L'alerte météo est une fonctionnalité Pro",
+      "lockedText": "Passez au plan Pro ou Business pour suivre les alertes de grêle.",
       "refresh": "Actualiser",
       "search": "Rechercher un département...",
       "kpi": {

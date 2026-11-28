@@ -246,7 +246,7 @@ export class AuthState implements IAuthState {
   }
 
   get isFreePlan(): boolean {
-    return this.subscription.value?.subscriptionPlan.name === 'free'
+    return this.subscription.value?.subscriptionPlan.name === 'essential'
   }
 
   async refreshAuthenticatedUser(): Promise<void> {

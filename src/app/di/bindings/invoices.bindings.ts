@@ -24,7 +24,6 @@ import { IGetInvoiceUseCase } from '@/features/invoices/application/useCases/Get
 import { IInsertInvoiceUseCase } from '@/features/invoices/application/useCases/InsertInvoiceUseCase';
 import { IInvoicesUseCase } from '@/features/invoices/application/useCases/GetInvoicesUseCase';
 import { CountInvoicesThisMonthUseCase, ICountInvoicesThisMonthUseCase } from '@/features/invoices/application/useCases/CountInvoicesThisMonthUseCase';
-import { CountConversionsThisMonthUseCase, ICountConversionsThisMonthUseCase } from '@/features/invoices/application/useCases/CountConversionsThisMonthUseCase';
 import { ISendInvoiceUseCase } from '@/features/invoices/application/useCases/SendInvoiceUseCase';
 import { FinalizeInvoiceUseCase, IFinalizeInvoiceUseCase } from '@/features/invoices/application/useCases/FinalizeInvoiceUseCase';
 import { IUpdateInvoiceUseCase } from '@/features/invoices/application/useCases/UpdateInvoiceUseCase';
@@ -44,7 +43,6 @@ export function registerInvoicesBindings(container: Container): void {
   container.bind<IInvoiceRepository>(SYMBOLS.Repositories.InvoiceRepository).toDynamicValue(ctx => new InvoiceRepository(ctx.container.get(SYMBOLS.Providers.ClientProvider))).inSingletonScope();
   container.bind<IInvoiceDetailRepository>(SYMBOLS.Repositories.InvoiceDetailRepository).toDynamicValue(ctx => new InvoiceDetailRepository(ctx.container.get(SYMBOLS.Providers.ClientProvider))).inSingletonScope();
   container.bind<ICountInvoicesThisMonthUseCase>(SYMBOLS.UseCases.Invoice.CountInvoicesThisMonthUseCase).toDynamicValue(ctx => new CountInvoicesThisMonthUseCase(ctx.container.get(SYMBOLS.Repositories.InvoiceRepository))).inSingletonScope();
-  container.bind<ICountConversionsThisMonthUseCase>(SYMBOLS.UseCases.Invoice.CountConversionsThisMonthUseCase).toDynamicValue(ctx => new CountConversionsThisMonthUseCase(ctx.container.get(SYMBOLS.Repositories.InvoiceRepository))).inSingletonScope();
   container.bind<IInvoicesUseCase>(SYMBOLS.UseCases.Invoice.GetInvoicesUseCase).toDynamicValue(ctx => new GetInvoicesUseCase(ctx.container.get(SYMBOLS.Repositories.InvoiceRepository))).inSingletonScope();
   container.bind<IViewInvoiceUseCase>(SYMBOLS.UseCases.Invoice.ViewInvoiceUseCase).toDynamicValue(ctx => new ViewInvoiceUseCase(ctx.container.get(SYMBOLS.UseCases.Invoice.GetInvoiceUseCase), ctx.container.get(SYMBOLS.UseCases.Invoice.GetInvoiceDetailsUseCase))).inSingletonScope();
   container.bind<ICreateInvoiceUseCase>(SYMBOLS.UseCases.Invoice.CreateInvoiceUseCase).toDynamicValue(ctx => new CreateInvoiceUseCase(ctx.container.get(SYMBOLS.Repositories.InvoiceRepository))).inSingletonScope();

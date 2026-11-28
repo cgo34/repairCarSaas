@@ -15,14 +15,17 @@ const { t } = useI18n();
 const { locale, setLocale } = useLocale();
 const switcher = useProfileSwitcher();
 
+const PLAN_ORDER = ['ESSENTIAL', 'PRO', 'BUSINESS'];
+const planRank = (plan: string | null) => { const i = PLAN_ORDER.indexOf(plan ?? ''); return i === -1 ? PLAN_ORDER.length : i; };
+
 const organizations = computed(() => {
-  const map = new Map<string, { id: string; name: string; profiles: DemoProfileDto[] }>();
+  const map = new Map<string, { id: string; name: string; plan: string | null; profiles: DemoProfileDto[] }>();
   for (const p of switcher.profiles.value) {
-    const entry = map.get(p.organizationId) ?? { id: p.organizationId, name: p.organizationName, profiles: [] };
+    const entry = map.get(p.organizationId) ?? { id: p.organizationId, name: p.organizationName, plan: p.planCode, profiles: [] };
     entry.profiles.push(p);
     map.set(p.organizationId, entry);
   }
-  return [...map.values()];
+  return [...map.values()].sort((a, b) => planRank(a.plan) - planRank(b.plan) || a.name.localeCompare(b.name));
 });
 
 function isCurrent(profile: DemoProfileDto): boolean {

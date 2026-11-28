@@ -15,7 +15,7 @@
       "organizationSettings": "Organisation",
       "pricing": "Tarification",
       "subscription": "Abonnement",
-      "premium": "Premium",
+      "premium": "Pro",
       "home": "Accueil",
       "weather": "Météo"
     },
@@ -30,8 +30,8 @@
     "saved": "Enregistré",
     "cancel": "Annuler",
     "featureGate": {
-      "premiumTitle": "Fonctionnalité Premium",
-      "premiumHint": "Disponible avec l'offre Premium."
+      "premiumTitle": "Fonctionnalité Pro",
+      "premiumHint": "Disponible avec les offres Pro et Business."
     },
     "planLimit": {
       "garages": "Vous avez atteint la limite de {limit} garage(s) de votre offre.",
@@ -51,7 +51,7 @@
         "garages": "garages",
         "members": "utilisateurs"
       },
-      "upgradeHint": "Passez à l'offre Premium pour lever cette limite.",
+      "upgradeHint": "Passez à l'offre Pro pour lever cette limite.",
       "upgrade": "Gérer l'abonnement"
     },
     "reset": "Réinitialiser",

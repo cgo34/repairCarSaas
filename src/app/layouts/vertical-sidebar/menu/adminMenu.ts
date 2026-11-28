@@ -21,7 +21,7 @@ const authState = container.get<IAuthState>(SYMBOLS.States.AuthState);
 
 const { subscription } = authState;
 
-const isFreePlan = subscription.value?.subscriptionPlan.name === 'free';
+const isFreePlan = subscription.value?.subscriptionPlan.name === 'essential';
 
 export const adminMenu: MenuItem[] = [
   // ─────────────────────────────────────────────────────────

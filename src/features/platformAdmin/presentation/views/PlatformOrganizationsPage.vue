@@ -116,34 +116,28 @@
                   mdi-domain
                 </v-icon>
               </v-avatar>
-              <div class="font-weight-medium">
+              <div class="font-weight-medium d-flex align-center ga-2">
                 {{ item.name }}
+                <v-chip
+                  v-if="item.isDemo"
+                  color="orange"
+                  size="small"
+                  variant="tonal"
+                >
+                  {{ t('platformAdmin.organizations.demo') }}
+                </v-chip>
               </div>
             </div>
           </template>
 
           <template #item.planCode="{ item }">
             <v-chip
-              :color="item.planCode === 'PREMIUM' ? 'primary' : 'grey'"
+              :color="planColor(item.planCode)"
               size="small"
               variant="tonal"
             >
-              {{ item.planCode === 'PREMIUM' ? t('platformAdmin.dashboard.plans.premium') : t('platformAdmin.dashboard.plans.free') }}
+              {{ item.planCode === 'BUSINESS' ? 'Business' : item.planCode === 'PRO' ? t('platformAdmin.dashboard.plans.premium') : t('platformAdmin.dashboard.plans.free') }}
             </v-chip>
-          </template>
-
-          <template #item.isDemo="{ item }">
-            <v-avatar
-              :color="item.isDemo ? 'success' : 'error'"
-              size="28"
-              variant="tonal"
-              :aria-label="t('platformAdmin.organizations.demo')"
-            >
-              <v-icon
-                :icon="item.isDemo ? 'mdi-check' : 'mdi-close'"
-                size="18"
-              />
-            </v-avatar>
           </template>
 
           <template #item.membersCount="{ item }">
@@ -157,7 +151,7 @@
           <template #item.quotesCount="{ item }">
             <span :class="usageClass(item, 'quotes')">{{ usageText(item, 'quotes') }}</span>
             <span
-              v-if="item.planCode === 'FREE'"
+              v-if="item.planCode === 'ESSENTIAL'"
               class="text-caption text-medium-emphasis ml-1"
             >({{ t('platformAdmin.organizations.totalShort', { n: item.quotesCount }) }})</span>
           </template>
@@ -165,7 +159,7 @@
           <template #item.invoicesCount="{ item }">
             <span :class="usageClass(item, 'invoices')">{{ usageText(item, 'invoices') }}</span>
             <span
-              v-if="item.planCode === 'FREE'"
+              v-if="item.planCode === 'ESSENTIAL'"
               class="text-caption text-medium-emphasis ml-1"
             >({{ t('platformAdmin.organizations.totalShort', { n: item.invoicesCount }) }})</span>
           </template>
@@ -188,7 +182,7 @@
               <v-list density="compact">
                 <v-list-item
                   prepend-icon="mdi-crown-outline"
-                  :title="t('platformAdmin.organizations.grantPremium.menu')"
+                  :title="t('platformAdmin.organizations.grantPlan.menu')"
                   @click="openGrantDialog(item)"
                 />
                 <v-list-item
@@ -212,11 +206,23 @@
         max-width="420"
       >
         <v-card>
-          <v-card-title>{{ t('platformAdmin.organizations.grantPremium.title') }}</v-card-title>
+          <v-card-title>{{ t('platformAdmin.organizations.grantPlan.title') }}</v-card-title>
           <v-card-text>
             <p class="mb-2">
-              {{ t('platformAdmin.organizations.grantPremium.description', { name: grantTarget?.name ?? '' }) }}
+              {{ t('platformAdmin.organizations.grantPlan.description', { name: grantTarget?.name ?? '' }) }}
             </p>
+            <v-radio-group
+              v-model="grantPlanCode"
+              hide-details
+              class="mb-2"
+            >
+              <v-radio
+                v-for="plan in GRANTABLE_PLANS"
+                :key="plan"
+                :label="t(`platformAdmin.organizations.grantPlan.plans.${plan}`)"
+                :value="plan"
+              />
+            </v-radio-group>
             <v-radio-group
               v-model="grantDuration"
               hide-details
@@ -224,7 +230,7 @@
               <v-radio
                 v-for="duration in PREMIUM_GRANT_DURATIONS"
                 :key="duration"
-                :label="t(`platformAdmin.organizations.grantPremium.durations.${duration}`)"
+                :label="t(`platformAdmin.organizations.grantPlan.durations.${duration}`)"
                 :value="duration"
               />
             </v-radio-group>
@@ -236,7 +242,7 @@
               :disabled="isGranting"
               @click="grantDialog = false"
             >
-              {{ t('platformAdmin.organizations.grantPremium.cancel') }}
+              {{ t('platformAdmin.organizations.grantPlan.cancel') }}
             </v-btn>
             <v-btn
               color="primary"
@@ -244,7 +250,7 @@
               :loading="isGranting"
               @click="confirmGrant"
             >
-              {{ t('platformAdmin.organizations.grantPremium.confirm') }}
+              {{ t('platformAdmin.organizations.grantPlan.confirm') }}
             </v-btn>
           </v-card-actions>
         </v-card>
@@ -317,16 +323,17 @@
 </template>
 
 <script setup lang="ts">
+import { planColor } from '@/shared/presentation/utils/planColor';
 import { computed, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import MainLayout from '@/app/layouts/MainLayout.vue';
 import { usePlatformOrganizations } from '@/features/platformAdmin/composition/usePlatformOrganizations';
 import type { PlatformOrganizationDto } from '@/features/platformAdmin/application/dtos/PlatformOrganizationDto';
 import { FEATURE_GRANT_DURATIONS, GRANTABLE_FEATURES, type FeatureGrantDuration, type GrantableFeature } from '@/features/platformAdmin/application/dtos/FeatureGrant';
-import { PREMIUM_GRANT_DURATIONS, type PremiumGrantDuration } from '@/features/platformAdmin/application/dtos/PremiumGrantDuration';
+import { GRANTABLE_PLANS, PREMIUM_GRANT_DURATIONS, type GrantablePlan, type PremiumGrantDuration } from '@/features/platformAdmin/application/dtos/PremiumGrantDuration';
 
 const { t, locale } = useI18n();
-const { organizations, isLoading, error, load, grantPremium, grantFeature, setDemo } = usePlatformOrganizations();
+const { organizations, isLoading, error, load, grantPlan, grantFeature, setDemo } = usePlatformOrganizations();
 
 const search = ref<string | null>('');
 const planFilter = ref<string>('all');
@@ -335,7 +342,6 @@ const hideDemo = ref(false);
 const headers = computed(() => [
   { title: t('platformAdmin.dashboard.recent.name'), align: 'start', key: 'name' },
   { title: t('platformAdmin.dashboard.recent.plan'), key: 'planCode' },
-  { title: t('platformAdmin.organizations.demo'), key: 'isDemo', align: 'center' },
   { title: t('platformAdmin.dashboard.recent.members'), key: 'membersCount', align: 'start' },
   { title: t('platformAdmin.dashboard.recent.garages'), key: 'garagesCount', align: 'start' },
   { title: t('platformAdmin.dashboard.stats.quotes'), key: 'quotesCount', align: 'start' },
@@ -360,13 +366,13 @@ const totalCount = (org: PlatformOrganizationDto, key: UsageKey): number =>
   ({ members: org.membersCount, garages: org.garagesCount, quotes: org.quotesCount, invoices: org.invoicesCount })[key];
 
 function usageText(org: PlatformOrganizationDto, key: UsageKey): string {
-  if (org.planCode !== 'FREE') return String(totalCount(org, key));
+  if (org.planCode !== 'ESSENTIAL') return String(totalCount(org, key));
   const { count, limit } = usageValues(org, key);
   return limit === null ? String(totalCount(org, key)) : `${count}/${limit}`;
 }
 
 function usageClass(org: PlatformOrganizationDto, key: UsageKey): string {
-  if (org.planCode !== 'FREE') return '';
+  if (org.planCode !== 'ESSENTIAL') return '';
   const { count, limit } = usageValues(org, key);
   return limit !== null && count >= limit ? 'text-error font-weight-medium' : '';
 }
@@ -374,6 +380,7 @@ function usageClass(org: PlatformOrganizationDto, key: UsageKey): string {
 const grantDialog = ref(false);
 const grantTarget = ref<PlatformOrganizationDto | null>(null);
 const grantDuration = ref<PremiumGrantDuration>('month');
+const grantPlanCode = ref<GrantablePlan>('PRO');
 const isGranting = ref(false);
 const snackbar = ref(false);
 const snackbarText = ref('');
@@ -381,6 +388,7 @@ const snackbarText = ref('');
 function openGrantDialog(org: PlatformOrganizationDto): void {
   grantTarget.value = org;
   grantDuration.value = 'month';
+  grantPlanCode.value = 'PRO';
   grantDialog.value = true;
 }
 
@@ -388,11 +396,11 @@ async function confirmGrant(): Promise<void> {
   if (!grantTarget.value) return;
   isGranting.value = true;
   const name = grantTarget.value.name;
-  const ok = await grantPremium(grantTarget.value.id, grantDuration.value);
+  const ok = await grantPlan(grantTarget.value.id, grantPlanCode.value, grantDuration.value);
   isGranting.value = false;
   grantDialog.value = false;
   if (ok) {
-    snackbarText.value = t('platformAdmin.organizations.grantPremium.success', { name });
+    snackbarText.value = t('platformAdmin.organizations.grantPlan.success', { name, plan: grantPlanCode.value === 'BUSINESS' ? 'Business' : 'Pro' });
     snackbar.value = true;
   }
 }
@@ -442,8 +450,9 @@ async function confirmFeatureGrant(): Promise<void> {
 
 const planFilterOptions = computed(() => [
   { title: t('platformAdmin.organizations.allPlans'), value: 'all' },
-  { title: t('platformAdmin.dashboard.plans.free'), value: 'FREE' },
-  { title: t('platformAdmin.dashboard.plans.premium'), value: 'PREMIUM' },
+  { title: t('platformAdmin.dashboard.plans.free'), value: 'ESSENTIAL' },
+  { title: t('platformAdmin.dashboard.plans.premium'), value: 'PRO' },
+  { title: 'Business', value: 'BUSINESS' },
 ]);
 
 const filteredOrganizations = computed(() => {
@@ -457,7 +466,7 @@ const filteredOrganizations = computed(() => {
 
 const statCards = computed(() => {
   const list = organizations.value.filter(o => !o.isDemo);
-  const premium = list.filter(o => o.planCode === 'PREMIUM').length;
+  const premium = list.filter(o => o.planCode !== 'ESSENTIAL').length;
   return [
     { label: t('platformAdmin.dashboard.stats.organizations'), value: list.length, icon: 'mdi-domain', color: 'primary' },
     { label: t('platformAdmin.dashboard.stats.premiumOrganizations'), value: premium, icon: 'mdi-crown-outline', color: 'warning' },

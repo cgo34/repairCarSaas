@@ -1,18 +1,18 @@
 import { ref, type Ref } from 'vue';
 import type { PlatformOrganizationDto } from '@/features/platformAdmin/application/dtos/PlatformOrganizationDto';
 import type { IListPlatformOrganizationsUseCase } from '@/features/platformAdmin/application/useCases/ListPlatformOrganizationsUseCase';
-import type { IGrantPremiumUseCase } from '@/features/platformAdmin/application/useCases/GrantPremiumUseCase';
+import type { IGrantPlanUseCase } from '@/features/platformAdmin/application/useCases/GrantPlanUseCase';
 import type { IGrantFeatureUseCase } from '@/features/platformAdmin/application/useCases/GrantFeatureUseCase';
 import type { ISetOrganizationDemoUseCase } from '@/features/platformAdmin/application/useCases/SetOrganizationDemoUseCase';
 import type { FeatureGrantDuration } from '@/features/platformAdmin/application/dtos/FeatureGrant';
-import type { PremiumGrantDuration } from '@/features/platformAdmin/application/dtos/PremiumGrantDuration';
+import type { GrantablePlan, PremiumGrantDuration } from '@/features/platformAdmin/application/dtos/PremiumGrantDuration';
 
 export interface IUsePlatformOrganizations {
   organizations: Ref<PlatformOrganizationDto[]>;
   isLoading: Ref<boolean>;
   error: Ref<string | null>;
   load(): Promise<void>;
-  grantPremium(organizationId: string, duration: PremiumGrantDuration): Promise<boolean>;
+  grantPlan(organizationId: string, planCode: GrantablePlan, duration: PremiumGrantDuration): Promise<boolean>;
   grantFeature(organizationId: string, featureKey: string, duration: FeatureGrantDuration): Promise<boolean>;
   setDemo(organizationId: string, isDemo: boolean): Promise<boolean>;
 }
@@ -20,7 +20,7 @@ export interface IUsePlatformOrganizations {
 export interface UsePlatformOrganizationsDependencies {
   setOrganizationDemoUseCase: ISetOrganizationDemoUseCase;
   listPlatformOrganizationsUseCase: IListPlatformOrganizationsUseCase;
-  grantPremiumUseCase: IGrantPremiumUseCase;
+  grantPlanUseCase: IGrantPlanUseCase;
   grantFeatureUseCase: IGrantFeatureUseCase;
 }
 
@@ -44,10 +44,10 @@ export function createUsePlatformOrganizations(deps: UsePlatformOrganizationsDep
     }
   };
 
-  const grantPremium = async (organizationId: string, duration: PremiumGrantDuration): Promise<boolean> => {
+  const grantPlan = async (organizationId: string, planCode: GrantablePlan, duration: PremiumGrantDuration): Promise<boolean> => {
     error.value = null;
     try {
-      await deps.grantPremiumUseCase.execute(organizationId, duration);
+      await deps.grantPlanUseCase.execute(organizationId, planCode, duration);
     } catch (e) {
       error.value = toMessage(e);
       return false;
@@ -79,5 +79,5 @@ export function createUsePlatformOrganizations(deps: UsePlatformOrganizationsDep
     return true;
   };
 
-  return { organizations, isLoading, error, load, grantPremium, grantFeature, setDemo };
+  return { organizations, isLoading, error, load, grantPlan, grantFeature, setDemo };
 }
