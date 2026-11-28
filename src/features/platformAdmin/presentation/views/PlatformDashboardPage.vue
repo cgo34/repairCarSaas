@@ -31,6 +31,8 @@ const mrr = computed(() =>
   stats.value ? new Intl.NumberFormat(undefined, { style: 'currency', currency: 'EUR' }).format(stats.value.mrrCents / 100) : '',
 );
 
+const PLAN_ORDER = ['ESSENTIAL', 'PRO', 'BUSINESS'];
+const planRank = (plan: string | null) => { const i = PLAN_ORDER.indexOf(plan ?? ''); return i === -1 ? PLAN_ORDER.length : i; };
 const demoOrganizations = computed(() => {
   const map = new Map<string, { id: string; name: string; plan: string | null; profiles: DemoProfileDto[] }>();
   for (const p of switcher.profiles.value) {
@@ -38,7 +40,7 @@ const demoOrganizations = computed(() => {
     entry.profiles.push(p);
     map.set(p.organizationId, entry);
   }
-  return [...map.values()];
+  return [...map.values()].sort((a, b) => planRank(a.plan) - planRank(b.plan) || a.name.localeCompare(b.name));
 });
 
 const freePercent = computed(() => {

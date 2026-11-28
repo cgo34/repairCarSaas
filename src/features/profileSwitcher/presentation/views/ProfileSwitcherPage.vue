@@ -8,6 +8,8 @@ import type { DemoProfileDto, DemoProfileRole } from '@/features/profileSwitcher
 const { t } = useI18n();
 const state = useProfileSwitcher();
 
+const PLAN_ORDER = ['ESSENTIAL', 'PRO', 'BUSINESS'];
+const planRank = (plan: string | null) => { const i = PLAN_ORDER.indexOf(plan ?? ''); return i === -1 ? PLAN_ORDER.length : i; };
 const organizations = computed(() => {
   const map = new Map<string, { id: string; name: string; plan: string | null; profiles: DemoProfileDto[] }>();
   for (const p of state.profiles.value) {
@@ -15,7 +17,7 @@ const organizations = computed(() => {
     entry.profiles.push(p);
     map.set(p.organizationId, entry);
   }
-  return [...map.values()];
+  return [...map.values()].sort((a, b) => planRank(a.plan) - planRank(b.plan) || a.name.localeCompare(b.name));
 });
 
 onMounted(() => state.load());

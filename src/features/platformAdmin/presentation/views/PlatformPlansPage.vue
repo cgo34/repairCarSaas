@@ -380,8 +380,18 @@ const needsTyping = computed(() => impacts.value.some(i => i.isRisky));
 const featureOf = (plan: PlatformPlanDto, key: string): PlanFeatureDto | undefined =>
   plan.features.find(f => f.key === key);
 
+const ROW_ORDER = [
+  'max_seats', 'max_garages', 'max_quotes_per_month', 'max_invoices_per_month',
+  'car_view', 'quote_to_invoice', 'hail_monitoring', 'quote_email_sending', 'invoice_email_sending',
+  'bulk_pdf_export', 'custom_pdf_logo', 'hide_pdf_branding',
+];
+const rowRank = (key: string): number => {
+  const i = ROW_ORDER.indexOf(key);
+  return i === -1 ? ROW_ORDER.length : i;
+};
+
 const groups = computed(() => {
-  const reference = plans.value[0]?.features ?? [];
+  const reference = [...(plans.value[0]?.features ?? [])].sort((a, b) => rowRank(a.key) - rowRank(b.key));
   const toRow = (f: PlanFeatureDto) => ({ key: f.key, name: f.name, description: f.description, type: f.type });
   return [
     { id: 'limits', label: t('platformAdmin.plans.groups.limits'), rows: reference.filter(f => f.type === 'limit').map(toRow) },

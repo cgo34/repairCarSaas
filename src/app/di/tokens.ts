@@ -179,7 +179,6 @@ const SYMBOLS = {
       GetInvoiceUseCase: Symbol.for(SYMBOL_NAMES.GET_INVOICE_USE_CASE),
       GetInvoicesUseCase: Symbol.for(SYMBOL_NAMES.GET_INVOICES_USE_CASE),
       CountInvoicesThisMonthUseCase: Symbol.for(SYMBOL_NAMES.COUNT_INVOICES_THIS_MONTH_USE_CASE),
-      CountConversionsThisMonthUseCase: Symbol.for(SYMBOL_NAMES.COUNT_CONVERSIONS_THIS_MONTH_USE_CASE),
       ViewInvoiceUseCase: Symbol.for(SYMBOL_NAMES.VIEW_INVOICE_USE_CASE),
       CreateInvoiceUseCase: Symbol.for(SYMBOL_NAMES.CREATE_INVOICE_USE_CASE),
       InsertInvoiceUseCase: Symbol.for(SYMBOL_NAMES.INSERT_INVOICE_USE_CASE),

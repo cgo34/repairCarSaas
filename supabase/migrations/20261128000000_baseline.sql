@@ -323,18 +323,6 @@ begin
       end if;
     end if;
 
-    -- An invoice created from a quote is a conversion
-    if new.quote_id is not null then
-      v_limit := public.org_limit(new.organization_id, 'max_conversions_per_month');
-      if v_limit is not null then
-        select count(*) into v_count from public.invoices
-         where organization_id = new.organization_id and quote_id is not null and created_at >= v_month;
-        if v_count >= v_limit then
-          raise exception 'PLAN_LIMIT_CONVERSIONS: limite de % conversion(s) devis en facture par mois atteinte pour votre plan', v_limit
-            using errcode = 'P0001';
-        end if;
-      end if;
-    end if;
   end if;
 
   return new;
@@ -1025,11 +1013,6 @@ begin
       select count(*) into v_aff from unnest(v_orgs) as po(organization_id)
        where (select count(*) from public.invoices i
                where i.organization_id = po.organization_id and i.created_at >= v_month) >= v_n;
-    elsif p_key = 'max_conversions_per_month' then
-      select count(*) into v_aff from unnest(v_orgs) as po(organization_id)
-       where (select count(*) from public.invoices i
-               where i.organization_id = po.organization_id and i.quote_id is not null
-                 and i.created_at >= v_month) >= v_n;
     end if;
   end if;
 

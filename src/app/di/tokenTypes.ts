@@ -153,7 +153,6 @@ export enum SYMBOL_NAMES {
     GET_INVOICE_USE_CASE = 'GetInvoiceUseCase',
     GET_INVOICES_USE_CASE = 'GetInvoicesUseCase',
     COUNT_INVOICES_THIS_MONTH_USE_CASE = 'CountInvoicesThisMonthUseCase',
-    COUNT_CONVERSIONS_THIS_MONTH_USE_CASE = 'CountConversionsThisMonthUseCase',
     VIEW_INVOICE_USE_CASE = 'ViewInvoiceUseCase',
     CREATE_INVOICE_USE_CASE = 'CreateInvoiceUseCase',
     INSERT_INVOICE_USE_CASE = 'InsertInvoiceUseCase',

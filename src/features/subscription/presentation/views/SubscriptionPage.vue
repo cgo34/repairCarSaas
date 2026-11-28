@@ -559,7 +559,7 @@ const offerDetails = computed(() => [
 
 const {
   seatsUsed, seatsLimit, garagesUsed, garagesLimit,
-  quotesUsed, quotesLimit, invoicesUsed, invoicesLimit, conversionsUsed, conversionsLimit,
+  quotesUsed, quotesLimit, invoicesUsed, invoicesLimit,
   features, isFreePlan, planCode, startDate, endDate, load,
 } = useSubscriptionSeats()
 
@@ -591,7 +591,6 @@ const kpis = computed(() => [
   quotaKpi(t('subscription.page.kpi.garages'), 'mdi-warehouse', garagesUsed.value, garagesLimit.value, t('subscription.page.kpi.garagesLimit')),
   quotaKpi(t('subscription.page.kpi.quotesMonth'), 'mdi-file-document-edit-outline', quotesUsed.value, quotesLimit.value, t('subscription.page.kpi.createdThisMonth')),
   quotaKpi(t('subscription.page.kpi.invoicesMonth'), 'mdi-file-document-outline', invoicesUsed.value, invoicesLimit.value, t('subscription.page.kpi.createdThisMonth')),
-    quotaKpi(t('subscription.page.kpi.conversionsMonth'), 'mdi-swap-horizontal', conversionsUsed.value, conversionsLimit.value, t('subscription.page.kpi.convertedThisMonth')),
 ])
 
 const nearLimitLabels = computed(() =>
@@ -612,7 +611,6 @@ const includedFeatures = computed(() => [
   { key: 'max_garages', enabled: true, label: limitText('max_garages', t('subscription.page.feature.garage'), t('subscription.page.feature.garages')) },
   { key: 'max_quotes_per_month', enabled: true, label: limitText('max_quotes_per_month', t('subscription.page.feature.quote'), t('subscription.page.feature.quotes'), false, true) },
   { key: 'max_invoices_per_month', enabled: true, label: limitText('max_invoices_per_month', t('subscription.page.feature.invoice'), t('subscription.page.feature.invoices'), true, true) },
-  { key: 'max_conversions_per_month', enabled: features.value.quote_to_invoice === true, label: limitText('max_conversions_per_month', t('subscription.page.feature.conversion'), t('subscription.page.feature.conversions'), true, true) },
   { key: 'quote_email_sending', enabled: features.value.quote_email_sending === true, label: t('subscription.page.feature.emailSending') },
   { key: 'invoice_email_sending', enabled: features.value.invoice_email_sending === true, label: t('subscription.page.feature.invoiceEmailSending') },
   { key: 'car_view', enabled: features.value.car_view === true, label: t('subscription.page.feature.carView') },
@@ -628,10 +626,9 @@ const compareRows = computed(() => [
   { label: t('subscription.page.feature.garages'), free: 1, pro: unlimited.value, business: unlimited.value },
   { label: t('subscription.page.kpi.quotesMonth'), free: 3, pro: unlimited.value, business: unlimited.value },
   { label: t('subscription.page.kpi.invoicesMonth'), free: 3, pro: unlimited.value, business: unlimited.value },
-  { label: t('subscription.page.kpi.conversionsMonth'), free: 3, pro: unlimited.value, business: unlimited.value },
   { label: t('subscription.page.feature.emailSending'), free: false, pro: true, business: true },
   { label: t('subscription.page.feature.invoiceEmailSending'), free: false, pro: true, business: true },
-  { label: t('subscription.page.feature.carView'), free: false, pro: true, business: true },
+  { label: t('subscription.page.feature.carView'), free: true, pro: true, business: true },
   { label: t('subscription.page.feature.hailMonitoring'), free: false, pro: true, business: true },
   { label: t('subscription.page.feature.customPdfLogo'), free: false, pro: true, business: true },
   { label: t('subscription.page.feature.hidePdfBranding'), free: false, pro: true, business: true },

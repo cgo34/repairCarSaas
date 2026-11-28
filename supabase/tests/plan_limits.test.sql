@@ -1,5 +1,5 @@
 -- Plan quotas and feature flags enforced in the database (FREE vs Premium/Pro).
--- FREE: 1 garage, 3 quotes, 3 invoices, 3 quote->invoice conversions per
+-- FREE: 1 garage, 3 quotes, 3 invoices per
 -- month; Premium lifts every limit. Fixtures are rolled back at the end.
 begin;
 select plan(18);
@@ -64,7 +64,7 @@ select lives_ok(
   'demo organizations bypass plan limits'
 );
 
--- Invoices and conversions on FREE
+-- Invoices on FREE
 insert into public.quotes (organization_id, created_by_member_id)
 select 'd1000000-0000-0000-0000-00000000000d', 'd2000000-0000-0000-0000-00000000000d'
 from generate_series(1, 3);
@@ -73,7 +73,7 @@ select lives_ok(
   $$ insert into public.invoices (organization_id, quote_id, created_by_member_id)
      select 'd1000000-0000-0000-0000-00000000000d', q.id, 'd2000000-0000-0000-0000-00000000000d'
      from public.quotes q where q.organization_id = 'd1000000-0000-0000-0000-00000000000d' limit 3 $$,
-  '3 quote conversions are accepted on the FREE plan'
+  '3 invoices created from quotes are accepted on the FREE plan'
 );
 
 select throws_like(
@@ -87,7 +87,7 @@ select throws_like(
 select set_config('request.jwt.claims', '{"sub":"d0000000-0000-0000-0000-00000000000d","role":"authenticated"}', true);
 
 select is(public.can_use_feature('d1000000-0000-0000-0000-00000000000d', 'quote_email_sending'), false, 'FREE: quote email sending is disabled');
-select is(public.can_use_feature('d1000000-0000-0000-0000-00000000000d', 'car_view'), false, 'FREE: car view is disabled');
+select is(public.can_use_feature('d1000000-0000-0000-0000-00000000000d', 'car_view'), true, 'ESSENTIAL: car view is enabled');
 select is(public.can_use_feature('d1000000-0000-0000-0000-00000000000d', 'quote_to_invoice'), true, 'FREE: quote to invoice is enabled');
 select is(public.can_use_feature('d1000000-0000-0000-0000-00000000000d', 'hail_monitoring'), false, 'FREE: hail monitoring is disabled');
 select is(public.can_use_feature('d1000000-0000-0000-0000-00000000000d', 'bulk_pdf_export'), false, 'FREE: bulk PDF export is disabled');

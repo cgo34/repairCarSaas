@@ -62,6 +62,11 @@ select 'b6d0c1de-7a52-4f0e-9c3a-5d2f8e1a4b60', 'business', 11900,
        'Plan Business : équipe de 6 utilisateurs, siège supplémentaire en option', 'BUSINESS'
  where not exists (select 1 from public.subscription_plans where code = 'BUSINESS');
 
+delete from public.plan_features where feature_key = 'max_conversions_per_month';
+delete from public.features where key = 'max_conversions_per_month';
+
+update public.features set name = 'Utilisateurs' where key = 'max_seats';
+
 insert into public.plan_features (plan_id, feature_key, value)
 select p.id, v.feature_key, v.value::jsonb
   from (values
@@ -69,9 +74,8 @@ select p.id, v.feature_key, v.value::jsonb
     ('ESSENTIAL','max_garages',               '1'),
     ('ESSENTIAL','max_quotes_per_month',      '3'),
     ('ESSENTIAL','max_invoices_per_month',    '3'),
-    ('ESSENTIAL','max_conversions_per_month', '3'),
     ('ESSENTIAL','quote_to_invoice',          'true'),
-    ('ESSENTIAL','car_view',                  'false'),
+    ('ESSENTIAL','car_view',                  'true'),
     ('ESSENTIAL','quote_email_sending',       'false'),
     ('ESSENTIAL','invoice_email_sending',     'false'),
     ('ESSENTIAL','hail_monitoring',           'false'),
@@ -82,7 +86,6 @@ select p.id, v.feature_key, v.value::jsonb
     ('PRO',      'max_garages',               'null'),
     ('PRO',      'max_quotes_per_month',      'null'),
     ('PRO',      'max_invoices_per_month',    'null'),
-    ('PRO',      'max_conversions_per_month', 'null'),
     ('PRO',      'quote_to_invoice',          'true'),
     ('PRO',      'car_view',                  'true'),
     ('PRO',      'quote_email_sending',       'true'),
@@ -95,7 +98,6 @@ select p.id, v.feature_key, v.value::jsonb
     ('BUSINESS', 'max_garages',               'null'),
     ('BUSINESS', 'max_quotes_per_month',      'null'),
     ('BUSINESS', 'max_invoices_per_month',    'null'),
-    ('BUSINESS', 'max_conversions_per_month', 'null'),
     ('BUSINESS', 'quote_to_invoice',          'true'),
     ('BUSINESS', 'car_view',                  'true'),
     ('BUSINESS', 'quote_email_sending',       'true'),

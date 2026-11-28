@@ -54,20 +54,6 @@ export class InvoiceRepository implements IInvoiceRepository {
     return count ?? 0;
   }
 
-  async countConversionsSince(organizationId: string, sinceIso: string): Promise<number> {
-    const { count, error } = await this.clientProvider.getClient()
-      .from('invoices')
-      .select('*', { count: 'exact', head: true })
-      .eq('organization_id', organizationId)
-      .not('quote_id', 'is', null)
-      .gte('created_at', sinceIso);
-
-    if (error)
-      throw new Error('Error counting conversions');
-
-    return count ?? 0;
-  }
-
   /**
    * ============================================================
    * GET ALL BY ORGANIZATION MEMBER
