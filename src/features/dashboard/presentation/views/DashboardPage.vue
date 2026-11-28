@@ -391,7 +391,7 @@
               <v-chip
                 size="small"
                 variant="tonal"
-                :color="isFreePlan ? 'grey' : 'success'"
+                :color="planColor(planCode)"
               >
                 {{ planName }}
               </v-chip>
@@ -430,6 +430,7 @@
 </template>
 
 <script setup lang="ts">
+import { planColor } from '@/shared/presentation/utils/planColor';
 import { computed, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { formatCurrency, formatDate } from '@/app/i18n/formatters';
@@ -486,6 +487,7 @@ const {
   openQuotesAcceptedCount,
   organizationName,
   planName,
+  planCode,
   isFreePlan,
   seatsLimit,
   seatsUsed,

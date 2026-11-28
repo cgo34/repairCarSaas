@@ -117,7 +117,7 @@
                   <span class="text-h6 font-weight-bold">{{ t(`subscription.page.plan.name.${planCode}`) }}</span>
                   <v-chip
                     size="x-small"
-                    color="primary"
+                    :color="planColor(planCode)"
                     variant="tonal"
                   >
                     {{ t(`subscription.page.plan.badge.${planCode}`) }}
@@ -245,7 +245,7 @@
                   <v-chip
                     v-if="planCode === 'ESSENTIAL'"
                     size="x-small"
-                    color="primary"
+                    :color="planColor('ESSENTIAL')"
                     variant="tonal"
                     class="ml-1"
                   >
@@ -257,7 +257,7 @@
                   <v-chip
                     v-if="planCode === 'PRO'"
                     size="x-small"
-                    color="primary"
+                    :color="planColor('PRO')"
                     variant="tonal"
                     class="ml-1"
                   >
@@ -269,7 +269,7 @@
                   <v-chip
                     v-if="planCode === 'BUSINESS'"
                     size="x-small"
-                    color="primary"
+                    :color="planColor('BUSINESS')"
                     variant="tonal"
                     class="ml-1"
                   >
@@ -523,6 +523,7 @@
 </template>
 
 <script setup lang="ts">
+import { planColor } from '@/shared/presentation/utils/planColor';
 import MainLayout from '@/app/layouts/MainLayout.vue'
 import { computed, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'

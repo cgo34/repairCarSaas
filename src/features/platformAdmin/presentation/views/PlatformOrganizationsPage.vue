@@ -132,7 +132,7 @@
 
           <template #item.planCode="{ item }">
             <v-chip
-              :color="item.planCode !== 'ESSENTIAL' ? 'primary' : 'grey'"
+              :color="planColor(item.planCode)"
               size="small"
               variant="tonal"
             >
@@ -323,6 +323,7 @@
 </template>
 
 <script setup lang="ts">
+import { planColor } from '@/shared/presentation/utils/planColor';
 import { computed, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import MainLayout from '@/app/layouts/MainLayout.vue';

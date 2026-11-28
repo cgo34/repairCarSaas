@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { planColor } from '@/shared/presentation/utils/planColor';
 import { computed, onMounted, reactive } from 'vue';
 import { useI18n } from 'vue-i18n';
 import MainLayout from '@/app/layouts/MainLayout.vue';
@@ -105,7 +106,7 @@ async function enter(profile: DemoProfileDto) {
             <v-chip
               v-if="org.plan"
               size="small"
-              :color="org.plan !== 'ESSENTIAL' ? 'warning' : 'default'"
+              :color="planColor(org.plan)"
             >
               {{ t(`profileSwitcher.plan.${org.plan}`, org.plan) }}
             </v-chip>

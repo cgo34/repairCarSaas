@@ -84,7 +84,7 @@
                       <v-chip
                         size="x-small"
                         variant="tonal"
-                        :color="plan.code !== 'ESSENTIAL' ? 'warning' : 'default'"
+                        :color="planColor(plan.code)"
                       >
                         {{ t('platformAdmin.plans.organizations', { n: plan.orgsCount }) }}
                       </v-chip>
@@ -356,6 +356,7 @@
 </template>
 
 <script setup lang="ts">
+import { planColor } from '@/shared/presentation/utils/planColor';
 import { computed, onMounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import MainLayout from '@/app/layouts/MainLayout.vue';

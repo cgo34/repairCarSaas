@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { planColor } from '@/shared/presentation/utils/planColor';
 import { computed, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import {
@@ -244,9 +245,6 @@ async function enter(profile: DemoProfileDto) {
                 <tr>
                   <th>{{ t('platformAdmin.dashboard.recent.name') }}</th>
                   <th>{{ t('platformAdmin.dashboard.recent.plan') }}</th>
-                  <th class="text-center">
-                    {{ t('platformAdmin.organizations.demo') }}
-                  </th>
                   <th>
                     {{ t('platformAdmin.dashboard.recent.members') }}
                   </th>
@@ -261,29 +259,28 @@ async function enter(profile: DemoProfileDto) {
                   v-for="org in visibleRecentOrganizations"
                   :key="org.id"
                 >
-                  <td>{{ org.name }}</td>
+                  <td>
+                    <div class="d-flex align-center ga-2">
+                      {{ org.name }}
+                      <v-chip
+                        v-if="org.isDemo"
+                        color="orange"
+                        size="small"
+                        variant="tonal"
+                      >
+                        {{ t('platformAdmin.organizations.demo') }}
+                      </v-chip>
+                    </div>
+                  </td>
                   <td>
                     <v-chip
                       v-if="org.plan"
                       size="small"
-                      label
-                      :color="org.plan !== 'ESSENTIAL' ? 'warning' : 'default'"
+                      variant="tonal"
+                      :color="planColor(org.plan)"
                     >
                       {{ org.plan }}
                     </v-chip>
-                  </td>
-                  <td class="text-center">
-                    <v-avatar
-                      :color="org.isDemo ? 'success' : 'error'"
-                      size="28"
-                      variant="tonal"
-                      :aria-label="t('platformAdmin.organizations.demo')"
-                    >
-                      <v-icon
-                        :icon="org.isDemo ? 'mdi-check' : 'mdi-close'"
-                        size="18"
-                      />
-                    </v-avatar>
                   </td>
                   <td>
                     {{ n(org.membersCount) }}
@@ -339,7 +336,7 @@ async function enter(profile: DemoProfileDto) {
                     v-if="org.plan"
                     size="small"
                     label
-                    :color="org.plan !== 'ESSENTIAL' ? 'warning' : 'default'"
+                    :color="planColor(org.plan)"
                   >
                     {{ t(`profileSwitcher.plan.${org.plan}`, org.plan) }}
                   </v-chip>
