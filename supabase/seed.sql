@@ -141,6 +141,7 @@ INSERT INTO public.features (key, type, name, description, is_addon, stripe_pric
 INSERT INTO public.features (key, type, name, description, is_addon, stripe_price_id, created_at) VALUES ('max_conversions_per_month', 'limit', 'Conversions devis → facture / mois', 'Devis convertis en facture par mois calendaire', false, NULL, '2026-11-27 16:51:20.663892+00');
 INSERT INTO public.features (key, type, name, description, is_addon, stripe_price_id, created_at) VALUES ('invoice_email_sending', 'boolean', 'Envoi des factures par email', 'Envoyer les factures par email depuis l''application', true, NULL, '2026-11-27 17:11:34.710718+00');
 INSERT INTO public.features (key, type, name, description, is_addon, stripe_price_id, created_at) VALUES ('quote_email_sending', 'boolean', 'Envoi des devis par email', 'Envoyer les devis par email depuis l''application', true, NULL, '2026-11-25 21:44:21.129043+00');
+INSERT INTO public.features (key, type, name, description, is_addon) VALUES ('hail_monitoring', 'boolean', 'Suivi grêle', 'Alertes météo grêle et suivi des départements', true), ('custom_pdf_logo', 'boolean', 'Logo personnalisé sur les PDF', 'Afficher le logo de l''organisation sur les devis et factures PDF', true), ('hide_pdf_branding', 'boolean', 'Sans mention CarDentRepair', 'Retire la mention « Créé avec CarDentRepair » des PDF', true), ('bulk_pdf_export', 'boolean', 'Export PDF multiple', 'Exporter plusieurs devis ou factures en PDF depuis les listes', true) ON CONFLICT (key) DO NOTHING;
 
 
 --

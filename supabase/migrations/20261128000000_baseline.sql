@@ -160,6 +160,27 @@ CREATE FUNCTION public.can_use_feature(p_organization_id uuid, p_feature text) R
 $$;
 
 
+CREATE FUNCTION public.can_read_hail_data() RETURNS boolean
+    LANGUAGE sql STABLE SECURITY DEFINER
+    SET search_path TO ''
+    AS $$
+  select public.is_super_admin()
+      or exists (
+        select 1
+          from public.organization_members m
+          join public.organization_effective_features e on e.organization_id = m.organization_id
+         where m.user_id = auth.uid()
+           and m.status = 'active'
+           and e.feature_key = 'hail_monitoring'
+           and e.value = 'true'::jsonb
+      );
+$$;
+
+
+REVOKE ALL ON FUNCTION public.can_read_hail_data() FROM PUBLIC;
+GRANT ALL ON FUNCTION public.can_read_hail_data() TO authenticated;
+GRANT ALL ON FUNCTION public.can_read_hail_data() TO service_role;
+
 --
 -- Name: clear_demo_profile(); Type: FUNCTION; Schema: public; Owner: -
 --
@@ -382,7 +403,7 @@ declare
   v_free_id uuid;
   v_count   integer;
 begin
-  select id into v_free_id from public.subscription_plans where code = 'FREE';
+  select id into v_free_id from public.subscription_plans where code = 'ESSENTIAL';
   if v_free_id is null then
     return 0;
   end if;
@@ -445,7 +466,7 @@ begin
   org_plan as (
     -- an expired subscription counts as FREE (no revenue)
     select r.id,
-           case when s.end_date is null or s.end_date > now() then sp.code else 'FREE' end as code,
+           case when s.end_date is null or s.end_date > now() then sp.code else 'ESSENTIAL' end as code,
            case when s.end_date is null or s.end_date > now() then sp.price_cents else 0 end as price_cents,
            s.status
     from real_orgs r
@@ -461,8 +482,8 @@ begin
   )
   select
     (select count(*) from real_orgs),
-    (select count(*) from org_plan where code = 'FREE'),
-    (select count(*) from org_plan where code = 'PREMIUM'),
+    (select count(*) from org_plan where code = 'ESSENTIAL'),
+    (select count(*) from org_plan where code <> 'ESSENTIAL'),
     (select count(*) from real_orgs where created_at >= now() - interval '30 days'),
     (select count(*) from real_users),
     (select count(*) from real_users ru
@@ -504,7 +525,7 @@ begin
       select jsonb_agg(x order by x.created_at desc)
       from (
         select o.id, o.name, o.created_at, o.is_demo,
-          case when s.end_date is null or s.end_date > now() then sp.code else 'FREE' end as plan,
+          case when s.end_date is null or s.end_date > now() then sp.code else 'ESSENTIAL' end as plan,
           (select count(*) from public.organization_members m
              where m.organization_id = o.id and m.status = 'active'
                and m.user_id not in (select su.id from public.users su where su.platform_role = 'super_admin')
@@ -601,7 +622,7 @@ begin
     raise exception 'Invalid duration: %', p_duration using errcode = '22023';
   end if;
 
-  select p.id into v_plan_id from public.subscription_plans p where p.code = 'PREMIUM';
+  select p.id into v_plan_id from public.subscription_plans p where p.code = 'SOLO';
   if v_plan_id is null then
     raise exception 'PREMIUM plan not found' using errcode = 'P0002';
   end if;
@@ -817,7 +838,7 @@ begin
     o.id,
     o.name::text,
     o.created_at,
-    (case when s.end_date is null or s.end_date > now() then sp.code else 'FREE' end)::text,
+    (case when s.end_date is null or s.end_date > now() then sp.code else 'ESSENTIAL' end)::text,
     s.status::text,
     (select count(*) from public.organization_members m
        where m.organization_id = o.id and m.status = 'active'
@@ -1116,7 +1137,7 @@ BEGIN
   );
 
   IF NOT EXISTS (SELECT 1 FROM public.subscriptions WHERE organization_id = v_org_id) THEN
-    SELECT id INTO v_plan_id FROM public.subscription_plans WHERE code = 'FREE' LIMIT 1;
+    SELECT id INTO v_plan_id FROM public.subscription_plans WHERE code = 'ESSENTIAL' LIMIT 1;
     IF v_plan_id IS NULL THEN
       RAISE EXCEPTION 'FREE plan not found' USING ERRCODE = 'P0002';
     END IF;
@@ -1718,7 +1739,7 @@ CREATE TABLE public.subscription_plans (
     stripe_price_id text,
     description text,
     created_at timestamp with time zone DEFAULT now(),
-    code text DEFAULT 'FREE'::text NOT NULL
+    code text DEFAULT 'ESSENTIAL'::text NOT NULL
 );
 
 
@@ -1752,7 +1773,7 @@ CREATE VIEW public.organization_effective_features WITH (security_invoker='true'
                     WHEN ((s.end_date IS NULL) OR (s.end_date > now())) THEN s.plan_id
                     ELSE ( SELECT p.id
                        FROM public.subscription_plans p
-                      WHERE (p.code = 'FREE'::text))
+                      WHERE (p.code = 'ESSENTIAL'::text))
                 END AS plan_id
            FROM public.subscriptions s
           WHERE (s.status = 'active'::text)
@@ -3254,17 +3275,17 @@ CREATE POLICY "Assigned members can read garages" ON public.garages FOR SELECT T
 
 
 --
--- Name: hail_alerts Authenticated users can read hail alerts; Type: POLICY; Schema: public; Owner: -
+-- Name: hail_alerts Hail plan members can read hail alerts; Type: POLICY; Schema: public; Owner: -
 --
 
-CREATE POLICY "Authenticated users can read hail alerts" ON public.hail_alerts FOR SELECT USING ((auth.role() = 'authenticated'::text));
+CREATE POLICY "Hail plan members can read hail alerts" ON public.hail_alerts FOR SELECT TO authenticated USING (public.can_read_hail_data());
 
 
 --
--- Name: hail_departments Authenticated users can read hail departments; Type: POLICY; Schema: public; Owner: -
+-- Name: hail_departments Hail plan members can read hail departments; Type: POLICY; Schema: public; Owner: -
 --
 
-CREATE POLICY "Authenticated users can read hail departments" ON public.hail_departments FOR SELECT USING ((auth.role() = 'authenticated'::text));
+CREATE POLICY "Hail plan members can read hail departments" ON public.hail_departments FOR SELECT TO authenticated USING (public.can_read_hail_data());
 
 
 --
