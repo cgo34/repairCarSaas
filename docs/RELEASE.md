@@ -13,7 +13,7 @@ Le déploiement PROD déploie uniquement le front (Cloudflare Pages). **Les migr
 
 ## Publier une version
 
-1. PR `develop` → `main` (**Merge commit**, jamais Squash/Rebase).
+1. PR `develop` → `main` (**Merge commit**, jamais Squash/Rebase). Titre `release: vX.Y.Z` et label `release` (exclue des notes de version, voir `.github/release.yml`).
 2. Attendre la CI verte sur `main` (l'artefact n'est conservé que 7 jours).
 3. Lister les migrations à jouer :
    `git diff --name-only <dernier-tag>..origin/main -- supabase/migrations`
