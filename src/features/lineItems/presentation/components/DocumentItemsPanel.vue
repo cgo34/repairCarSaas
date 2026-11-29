@@ -31,22 +31,40 @@
       >
         <v-btn
           value="list"
-          prepend-icon="mdi-format-list-bulleted"
+          :class="{ 'view-btn-icon': mobile }"
+          :aria-label="t('lineItems.view.list')"
         >
-          {{ t('lineItems.view.list') }}
+          <v-icon :start="!mobile">
+            mdi-format-list-bulleted
+          </v-icon>
+          <template v-if="!mobile">
+            {{ t('lineItems.view.list') }}
+          </template>
         </v-btn>
         <v-btn
           value="car"
-          prepend-icon="mdi-car-side"
+          :class="{ 'view-btn-icon': mobile }"
+          :aria-label="t('lineItems.view.car')"
         >
-          {{ t('lineItems.view.car') }}
+          <v-icon :start="!mobile">
+            mdi-car-side
+          </v-icon>
+          <template v-if="!mobile">
+            {{ t('lineItems.view.car') }}
+          </template>
         </v-btn>
         <v-btn
           v-if="car3dEnabled"
           value="3d"
-          prepend-icon="mdi-rotate-3d-variant"
+          :class="{ 'view-btn-icon': mobile }"
+          :aria-label="t('lineItems.view.car3d')"
         >
-          {{ t('lineItems.view.car3d') }}
+          <v-icon :start="!mobile">
+            mdi-rotate-3d-variant
+          </v-icon>
+          <template v-if="!mobile">
+            {{ t('lineItems.view.car3d') }}
+          </template>
         </v-btn>
       </v-btn-toggle>
     </div>
@@ -376,6 +394,7 @@
 // Il ne connaît ni le devis ni la facture : la persistance passe par les callbacks `onAdd`, `onUpdate` et `onRemove`.
 import { computed, defineAsyncComponent, reactive, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { useDisplay } from 'vuetify';
 import { bodyMaterialLabel, bodyPartLabel, repairTypeLabel } from '@/features/carRepairSettings/presentation/utils/carRepairLabels';
 import carImage from '@/assets/images/car-top.png';
 import type { BodyPartViewModel } from '@/features/carRepairSettings/presentation/models/BodyPartViewModel';
@@ -415,6 +434,7 @@ const props = defineProps<{
 }>();
 
 const { t } = useI18n();
+const { mobile } = useDisplay();
 const addLineItemDialogRef = ref<AddLineItemDialogExposed>();
 const editedLine = ref<LineItemViewModel>();
 const saving = ref(false);
@@ -556,6 +576,17 @@ const onRemoveLineItem = (id: string) => run(() => props.onRemove(id));
 .view-toggle {
   gap: 8px;
   border: 0;
+}
+
+.view-toggle:has(.view-btn-icon) {
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.view-toggle .view-btn-icon {
+  min-width: 38px;
+  width: 38px;
+  padding: 0;
 }
 
 .view-toggle :deep(.v-btn) {

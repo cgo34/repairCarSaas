@@ -207,6 +207,8 @@ const resize = () => {
   const { clientWidth, clientHeight } = container.value;
   renderer.setSize(clientWidth, clientHeight);
   camera.aspect = clientWidth / Math.max(clientHeight, 1);
+  // En portrait, on dézoome pour garder la voiture entière dans le cadre
+  camera.zoom = Math.min(1, camera.aspect / 1.4);
   camera.updateProjectionMatrix();
 };
 
@@ -330,6 +332,12 @@ onBeforeUnmount(() => {
   display: block;
   width: 100%;
   height: 100%;
+}
+
+@media (max-width: 600px) {
+  .car3d {
+    height: clamp(360px, 55vh, 480px);
+  }
 }
 
 .car3d :deep(.car3d-badge) {
