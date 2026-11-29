@@ -82,7 +82,7 @@
               height="40"
               class="px-5"
               prepend-icon="mdi-send"
-              :disabled="locked"
+              :disabled="locked || !hasItems"
               :loading="sending"
               @click="onSendBtnClick"
             >
@@ -312,6 +312,7 @@ const {
   taxRate,
   totalTax,
   total,
+  hasItems,
 } = useViewQuoteState;
 
 const router = useRouter();

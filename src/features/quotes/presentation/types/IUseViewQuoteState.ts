@@ -17,4 +17,5 @@ export interface IUseViewQuoteState {
   taxRate: ComputedRef<number>;
   totalTax: ComputedRef<number>;
   total: ComputedRef<number>;
+  hasItems: ComputedRef<boolean>;
 }

@@ -79,6 +79,9 @@ export function createUseViewInvoiceState(deps: UseViewInvoiceStateDependencies)
   });
   const totalTax = computed(() => (subtotal.value + totalDegarnissage.value) * (taxRate.value / 100));
   const total = computed(() => subtotal.value + totalDegarnissage.value + totalTax.value);
+  const hasItems = computed(() =>
+    _invoice.value?.isForfait ? Number(_invoice.value.forfaitAmount ?? 0) > 0 : _lines.value.length > 0
+  );
   // #endregion
 
   // #region -> METHODS
@@ -121,6 +124,7 @@ export function createUseViewInvoiceState(deps: UseViewInvoiceStateDependencies)
     taxRate,
     totalTax,
     total,
+    hasItems,
 
     invoice: computed(() => _invoice.value),
     pdfUrl: computed(() => _pdfUrl.value),

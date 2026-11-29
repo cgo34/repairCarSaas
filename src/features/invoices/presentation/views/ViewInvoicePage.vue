@@ -62,7 +62,7 @@
               height="40"
               class="px-5"
               prepend-icon="mdi-send"
-              :disabled="locked"
+              :disabled="locked || !hasItems"
               :loading="sending"
               @click="onSendBtnClick"
             >
@@ -73,7 +73,10 @@
       </div>
 
       <!-- Bandeau : une facture n'est plus modifiable -->
-      <div class="lock-banner mx-3 mb-3">
+      <div
+        v-if="invoice?.isSent || isPaid"
+        class="lock-banner mx-3 mb-3"
+      >
         <v-icon
           size="20"
           icon="mdi-lock-outline"
@@ -289,6 +292,7 @@ const {
   taxRate,
   totalTax,
   total,
+  hasItems,
 } = useViewInvoiceState;
 
 const theme = useTheme();
