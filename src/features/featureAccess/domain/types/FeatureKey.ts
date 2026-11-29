@@ -2,6 +2,7 @@ export type FeatureKey =
   | 'quote_email_sending'
   | 'invoice_email_sending'
   | 'car_view'
+  | 'car_view_3d'
   | 'quote_to_invoice'
   | 'max_seats'
   | 'max_garages'

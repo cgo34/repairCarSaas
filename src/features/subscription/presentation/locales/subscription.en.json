@@ -59,6 +59,7 @@
         "quoteToInvoice": "Convert a quote into an invoice",
         "emailSending": "Send quotes by email",
         "carView": "Vehicle view",
+        "carView3d": "3D car",
         "hailMonitoring": "Hail weather alerts",
         "customPdfLogo": "Custom logo on PDFs",
         "hidePdfBranding": "No CarDentRepair mention on PDFs",

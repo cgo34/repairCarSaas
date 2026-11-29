@@ -26,20 +26,45 @@
         density="comfortable"
         color="primary"
         variant="outlined"
-        divided
         rounded="lg"
+        class="view-toggle"
       >
         <v-btn
           value="list"
-          prepend-icon="mdi-format-list-bulleted"
+          :class="{ 'view-btn-icon': mobile }"
+          :aria-label="t('lineItems.view.list')"
         >
-          {{ t('lineItems.view.list') }}
+          <v-icon :start="!mobile">
+            mdi-format-list-bulleted
+          </v-icon>
+          <template v-if="!mobile">
+            {{ t('lineItems.view.list') }}
+          </template>
         </v-btn>
         <v-btn
           value="car"
-          prepend-icon="mdi-car-side"
+          :class="{ 'view-btn-icon': mobile }"
+          :aria-label="t('lineItems.view.car')"
         >
-          {{ t('lineItems.view.car') }}
+          <v-icon :start="!mobile">
+            mdi-car-side
+          </v-icon>
+          <template v-if="!mobile">
+            {{ t('lineItems.view.car') }}
+          </template>
+        </v-btn>
+        <v-btn
+          v-if="car3dEnabled"
+          value="3d"
+          :class="{ 'view-btn-icon': mobile }"
+          :aria-label="t('lineItems.view.car3d')"
+        >
+          <v-icon :start="!mobile">
+            mdi-rotate-3d-variant
+          </v-icon>
+          <template v-if="!mobile">
+            {{ t('lineItems.view.car3d') }}
+          </template>
         </v-btn>
       </v-btn-toggle>
     </div>
@@ -61,11 +86,16 @@
           :key="row.bodyPart.id"
           class="part"
           :class="{ added: !!row.line, disabled: !canEdit }"
+          :style="partStyle(row.line)"
           @click="onPartClick(row)"
         >
           <div class="min-w-0">
             <div class="part-name">
               {{ bodyPartLabel(row.bodyPart) }}
+              <span
+                v-if="row.line && totalImpacts(row.line)"
+                class="part-impacts"
+              >{{ totalImpacts(row.line) }}</span>
             </div>
             <div class="part-sub">
               {{ row.line ? lineSubtitle(row.line) : t('lineItems.notAdded') }}
@@ -120,6 +150,114 @@
       </div>
     </template>
 
+    <!-- Mode 3 : voiture 3D -->
+    <template v-else-if="currentViewMode === '3d'">
+      <Car3DView
+        :zones="zoneStates"
+        :disabled="!canEdit"
+        :hint="t('lineItems.car3dHint')"
+        @select="onZoneSelect"
+      />
+      <Teleport
+        to="#items-side"
+        defer
+      >
+        <div class="section-side">
+          <div class="section-header mb-3">
+            <div class="section-icon">
+              <v-icon
+                size="18"
+                color="primary"
+              >
+                mdi-format-list-bulleted
+              </v-icon>
+            </div>
+            <span class="text-subtitle-1 font-weight-bold">{{ t('lineItems.added') }}</span>
+          </div>
+          <div
+            v-for="line in lines"
+            :key="line.id"
+            class="part added mb-2"
+            :style="partStyle(line)"
+          >
+            <div class="min-w-0">
+              <div class="part-name">
+                {{ line.bodyPart ? bodyPartLabel(line.bodyPart) : '—' }}
+                <span
+                  v-if="totalImpacts(line)"
+                  class="part-impacts"
+                >{{ totalImpacts(line) }}</span>
+              </div>
+              <div class="part-sub">
+                {{ lineSubtitle(line) }}
+              </div>
+            </div>
+            <span class="part-price ml-auto">{{ formatPrice(line.price) }}</span>
+            <div
+              v-if="canEdit"
+              class="part-actions"
+            >
+              <v-btn
+                icon
+                size="x-small"
+                variant="flat"
+                class="part-action"
+                :disabled="saving"
+                @click.stop="onEditLineBtnClick(line)"
+              >
+                <v-icon size="14">
+                  mdi-pencil
+                </v-icon>
+              </v-btn>
+              <v-btn
+                icon
+                size="x-small"
+                variant="flat"
+                class="part-action"
+                :disabled="saving"
+                @click.stop="onRemoveItemBtnClick(line)"
+              >
+                <v-icon size="14">
+                  mdi-delete-outline
+                </v-icon>
+              </v-btn>
+            </div>
+          </div>
+          <div
+            v-if="lines.length === 0"
+            class="text-caption text-medium-emphasis"
+          >
+            {{ t('lineItems.empty') }}
+          </div>
+        </div>
+      </Teleport>
+      <div
+        v-if="unzonedRows.length > 0"
+        class="parts-grid mt-3"
+      >
+        <div
+          v-for="row in unzonedRows"
+          :key="row.bodyPart.id"
+          class="part"
+          :class="{ added: !!row.line, disabled: !canEdit }"
+          :style="partStyle(row.line)"
+          @click="onPartClick(row)"
+        >
+          <div class="part-name">
+            {{ bodyPartLabel(row.bodyPart) }}
+          </div>
+          <span
+            v-if="row.line"
+            class="part-price ml-auto"
+          >{{ formatPrice(row.line.price) }}</span>
+          <span
+            v-else-if="canEdit"
+            class="part-plus ml-auto"
+          >+</span>
+        </div>
+      </div>
+    </template>
+
     <!-- Mode 2 : vue voiture -->
     <div
       v-else
@@ -135,7 +273,7 @@
           :key="row.bodyPart.id"
           class="dot"
           :class="{ on: !!row.line, disabled: !canEdit }"
-          :style="{ left: row.position!.x + '%', top: row.position!.y + '%' }"
+          :style="{ left: row.position!.x + '%', top: row.position!.y + '%', ...(row.line ? { background: getRepairTypeColor(row.line.repairType?.code) } : {}) }"
           :title="bodyPartLabel(row.bodyPart)"
           @click="onPartClick(row)"
         >
@@ -156,10 +294,15 @@
           v-for="line in lines"
           :key="line.id"
           class="part added mb-2"
+          :style="partStyle(line)"
         >
           <div class="min-w-0">
             <div class="part-name">
               {{ line.bodyPart ? bodyPartLabel(line.bodyPart) : '—' }}
+              <span
+                v-if="totalImpacts(line)"
+                class="part-impacts"
+              >{{ totalImpacts(line) }}</span>
             </div>
             <div class="part-sub">
               {{ lineSubtitle(line) }}
@@ -228,8 +371,10 @@
     <AddLineItemDialog
       ref="addLineItemDialogRef"
       :available-body-parts="dialogBodyParts"
+      :allow-remove="currentViewMode === '3d'"
       @add="onAddLineItem"
       @update="onUpdateLineItem"
+      @remove="onRemoveLineItem"
     />
 
     <v-snackbar
@@ -247,21 +392,30 @@
 // Panneau « Éléments » partagé entre les devis et les factures :
 // vue éléments / vue voiture + dialogue d'ajout/modification.
 // Il ne connaît ni le devis ni la facture : la persistance passe par les callbacks `onAdd`, `onUpdate` et `onRemove`.
-import { computed, reactive, ref } from 'vue';
+import { computed, defineAsyncComponent, reactive, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { useDisplay } from 'vuetify';
 import { bodyMaterialLabel, bodyPartLabel, repairTypeLabel } from '@/features/carRepairSettings/presentation/utils/carRepairLabels';
 import carImage from '@/assets/images/car-top.png';
 import type { BodyPartViewModel } from '@/features/carRepairSettings/presentation/models/BodyPartViewModel';
 import AddLineItemDialog from '@/features/lineItems/presentation/components/AddLineItemDialog.vue';
 import { LineItemViewModel } from '@/features/lineItems/presentation/models/LineItemViewModel';
 import { getCarPosition } from '@/features/lineItems/presentation/utils/carBodyPartPositions';
+import { getCarZone } from '@/features/lineItems/presentation/utils/carBodyPartZones';
+import { getRepairTypeColor } from '@/features/lineItems/presentation/utils/repairTypeColors';
+import type { CarZoneState } from '@/features/lineItems/presentation/components/Car3DView.vue';
+import type { CarZone } from '@/features/lineItems/presentation/utils/carBodyPartZones';
 import type { AddLineItemDialogExposed } from '@/shared/presentation/ui/components/components';
 
 interface PartRow {
   bodyPart: BodyPartViewModel;
   line?: LineItemViewModel;
   position?: { x: number; y: number };
+  zone?: CarZone;
 }
+
+// Three.js n'est chargé que lorsque la vue 3D est ouverte
+const Car3DView = defineAsyncComponent(() => import('@/features/lineItems/presentation/components/Car3DView.vue'));
 
 const props = defineProps<{
   title: string;
@@ -272,6 +426,7 @@ const props = defineProps<{
   isForfait: boolean;
   isReadOnly: boolean;
   carViewEnabled: boolean;
+  car3dEnabled: boolean;
   currency: string;
   onAdd: (line: LineItemViewModel) => Promise<void>;
   onUpdate: (line: LineItemViewModel) => Promise<void>;
@@ -279,12 +434,16 @@ const props = defineProps<{
 }>();
 
 const { t } = useI18n();
+const { mobile } = useDisplay();
 const addLineItemDialogRef = ref<AddLineItemDialogExposed>();
 const editedLine = ref<LineItemViewModel>();
 const saving = ref(false);
-const viewMode = ref<'list' | 'car'>('list');
+const viewMode = ref<'list' | 'car' | '3d'>('list');
 // La vue voiture est une fonctionnalité : sans elle, on reste en liste même si le droit expire en cours de route
-const currentViewMode = computed(() => (props.carViewEnabled ? viewMode.value : 'list'));
+const currentViewMode = computed(() => {
+  if (!props.carViewEnabled) return 'list';
+  return viewMode.value === '3d' && !props.car3dEnabled ? 'car' : viewMode.value;
+});
 const snackbar = reactive({ show: false, message: '' });
 
 const canEdit = computed(() => !props.isReadOnly && !props.isForfait);
@@ -294,8 +453,36 @@ const partRows = computed<PartRow[]>(() =>
     bodyPart,
     line: props.lines.find(l => l.bodyPart?.id === bodyPart.id),
     position: getCarPosition(bodyPart.code || bodyPart.name),
+    zone: getCarZone(bodyPart.code || bodyPart.name),
   })),
 );
+const unzonedRows = computed(() => partRows.value.filter(r => !r.zone));
+// Plusieurs éléments pouvant viser la même zone, le premier l'emporte
+const zoneRows = computed(() => {
+  const map = new Map<CarZone, PartRow>();
+  partRows.value.forEach(row => {
+    if (row.zone && !map.has(row.zone)) map.set(row.zone, row);
+  });
+  return map;
+});
+const zoneStates = computed(() => {
+  const states: Partial<Record<CarZone, CarZoneState>> = {};
+  zoneRows.value.forEach((row, zone) => {
+    const line = row.line;
+    states[zone] = {
+      label: bodyPartLabel(row.bodyPart),
+      added: !!line,
+      color: line ? getRepairTypeColor(line.repairType?.code) : undefined,
+      total: line ? totalImpacts(line) : undefined,
+      details: line ? lineDetails(line) : undefined,
+    };
+  });
+  return states;
+});
+const onZoneSelect = (zone: CarZone) => {
+  const row = zoneRows.value.get(zone);
+  if (row) onPartClick(row);
+};
 const positionedRows = computed(() => partRows.value.filter(r => r.position));
 const unpositionedRows = computed(() => partRows.value.filter(r => !r.position));
 
@@ -310,8 +497,29 @@ const dialogBodyParts = computed(() => {
 
 const formatPrice = (value?: number) => `${(value ?? 0).toFixed(2).replace('.', ',')} ${props.currency}`;
 
+const partStyle = (line?: LineItemViewModel) => (line ? { background: getRepairTypeColor(line.repairType?.code) } : undefined);
+
+const lineDetails = (line: LineItemViewModel) =>
+  [
+    line.repairType && repairTypeLabel(line.repairType),
+    line.impactCount25 ? `Ø25 × ${line.impactCount25}` : '',
+    line.impactCount35 ? `Ø35 × ${line.impactCount35}` : '',
+    formatPrice(line.price),
+  ]
+    .filter(Boolean)
+    .join(' · ');
+
+const totalImpacts = (line: LineItemViewModel) => (line.impactCount25 ?? 0) + (line.impactCount35 ?? 0);
+
 const lineSubtitle = (line: LineItemViewModel) =>
-  [line.bodyMaterial && bodyMaterialLabel(line.bodyMaterial), line.repairType && repairTypeLabel(line.repairType)].filter(Boolean).join(' · ') || t('lineItems.added1');
+  [
+    line.impactCount25 ? `Ø25 × ${line.impactCount25}` : '',
+    line.impactCount35 ? `Ø35 × ${line.impactCount35}` : '',
+    line.bodyMaterial && bodyMaterialLabel(line.bodyMaterial),
+    line.repairType && repairTypeLabel(line.repairType),
+  ]
+    .filter(Boolean)
+    .join(' · ') || t('lineItems.added1');
 
 const run = async (action: () => Promise<void>) => {
   saving.value = true;
@@ -337,6 +545,7 @@ const onEditLineBtnClick = (line: LineItemViewModel) => {
 const onAddLineItem = (line: LineItemViewModel) => run(() => props.onAdd({ ...line }));
 const onUpdateLineItem = (line: LineItemViewModel) => run(() => props.onUpdate(line));
 const onRemoveItemBtnClick = (line: LineItemViewModel) => run(() => props.onRemove(line.id));
+const onRemoveLineItem = (id: string) => run(() => props.onRemove(id));
 </script>
 
 <style scoped>
@@ -362,6 +571,35 @@ const onRemoveItemBtnClick = (line: LineItemViewModel) => run(() => props.onRemo
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
+}
+
+.view-toggle {
+  gap: 8px;
+  border: 0;
+}
+
+.view-toggle:has(.view-btn-icon) {
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.view-toggle .view-btn-icon {
+  min-width: 38px;
+  width: 38px;
+  padding: 0;
+}
+
+.view-toggle :deep(.v-btn) {
+  border-width: thin;
+  border-style: solid;
+  border-radius: 8px;
+}
+
+.section-side {
+  background: var(--q-card);
+  border: 1px solid var(--q-border);
+  border-radius: 14px;
+  padding: 16px;
 }
 
 .parts-grid {
@@ -395,7 +633,21 @@ const onRemoveItemBtnClick = (line: LineItemViewModel) => run(() => props.onRemo
   cursor: default;
 }
 
+.part-impacts {
+  min-width: 20px;
+  padding: 0 6px;
+  border-radius: 10px;
+  background: rgb(255 255 255 / 25%);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 18px;
+  text-align: center;
+}
+
 .part-name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
   font-weight: 600;
   font-size: 14px;
   color: var(--q-muted);
@@ -423,7 +675,7 @@ const onRemoveItemBtnClick = (line: LineItemViewModel) => run(() => props.onRemo
 }
 
 .part.added:hover {
-  background: #3345c4;
+  filter: brightness(0.9);
 }
 
 .part.added .part-name,
@@ -494,8 +746,12 @@ const onRemoveItemBtnClick = (line: LineItemViewModel) => run(() => props.onRemo
   transition: 0.15s;
 }
 
-.dot:hover:not(.disabled) {
-  background: rgb(59 79 216 / 60%);
+.dot:hover:not(.disabled, .on) {
+  background: rgb(110 115 130 / 65%);
+  transform: translate(-50%, -50%) scale(1.08);
+}
+
+.dot.on:hover:not(.disabled) {
   transform: translate(-50%, -50%) scale(1.08);
 }
 
@@ -511,6 +767,6 @@ const onRemoveItemBtnClick = (line: LineItemViewModel) => run(() => props.onRemo
 
 .dot.on {
   background: #3b4fd8;
-  box-shadow: 0 2px 8px rgb(59 79 216 / 40%);
+  box-shadow: 0 2px 8px rgb(0 0 0 / 25%);
 }
 </style>

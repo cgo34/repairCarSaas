@@ -100,6 +100,17 @@
     </template>
 
     <template #actions>
+      <v-btn
+        v-if="allowRemove && editingId"
+        variant="text"
+        color="error"
+        height="40"
+        class="px-4"
+        prepend-icon="mdi-delete-outline"
+        @click="onRemoveBtnClick()"
+      >
+        {{ t('lineItems.dialog.remove') }}
+      </v-btn>
       <v-spacer />
       <v-btn
         variant="outlined"
@@ -179,6 +190,12 @@ const line = reactive<LineItemViewModel>({
 //#region -> EVENTS
 const onCancelBtnClick = (): void => {
   close()
+}
+
+const onRemoveBtnClick = (): void => {
+  const id = editingId.value
+  close()
+  if (id) emit('remove', id)
 }
 
 const onAddBtnClick = (): void => {
