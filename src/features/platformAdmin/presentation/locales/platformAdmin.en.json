@@ -94,7 +94,8 @@
         "features": {
           "quote_email_sending": "Quote email sending",
           "invoice_email_sending": "Invoice email sending",
-          "car_view": "Car view"
+          "car_view": "Car view",
+          "car_view_3d": "3D car"
         },
         "durations": {
           "minutes5": "5 minutes (test)",

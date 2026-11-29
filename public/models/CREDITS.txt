@@ -1,0 +1,6 @@
+"Generic Sedan Car" (https://sketchfab.com/3d-models/generic-sedan-car-58c33766470d46e7b2aed542650494e5)
+by Márcio Meireles (https://sketchfab.com/marciomeireles)
+licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+
+generic-sedan.glb is a modified version: interior, engine, suspension and rig removed,
+roof / rear quarter panels split from the unibody, textures resized to 512 px (WebP).
