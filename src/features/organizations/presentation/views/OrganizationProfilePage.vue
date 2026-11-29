@@ -126,8 +126,12 @@
                   <v-text-field
                     v-model="profile.siren"
                     :label="t('organizations.profile.fields.siren')"
+                    :rules="[required]"
                     variant="outlined"
                     density="comfortable"
+                    maxlength="9"
+                    inputmode="numeric"
+                    @update:model-value="(v: string) => (profile.siren = (v ?? '').replace(/\D/g, '').slice(0, 9))"
                   />
                 </v-col>
 
@@ -138,8 +142,12 @@
                   <v-text-field
                     v-model="profile.siret"
                     :label="t('organizations.profile.fields.siret')"
+                    :rules="[required]"
                     variant="outlined"
                     density="comfortable"
+                    maxlength="14"
+                    inputmode="numeric"
+                    @update:model-value="(v: string) => (profile.siret = (v ?? '').replace(/\D/g, '').slice(0, 14))"
                   />
                 </v-col>
 
@@ -221,6 +229,7 @@
                   <v-text-field
                     v-model="profile.country"
                     :label="t('organizations.profile.fields.country')"
+                    :rules="[required]"
                     variant="outlined"
                     density="comfortable"
                   />
@@ -233,6 +242,7 @@
                   <v-text-field
                     v-model="profile.phone"
                     :label="t('organizations.profile.fields.phone')"
+                    :rules="[required]"
                     variant="outlined"
                     density="comfortable"
                     prepend-inner-icon="mdi-phone"
@@ -249,7 +259,7 @@
                     variant="outlined"
                     density="comfortable"
                     prepend-inner-icon="mdi-email"
-                    :rules="[emailRule]"
+                    :rules="[required, emailRule]"
                   />
                 </v-col>
 
@@ -332,6 +342,7 @@
                   <v-text-field
                     v-model="profile.late_payment_penalty"
                     :label="t('organizations.profile.fields.latePaymentPenalty')"
+                    :rules="[required]"
                     variant="outlined"
                     density="comfortable"
                     :placeholder="t('organizations.profile.placeholders.latePaymentPenalty')"
@@ -347,6 +358,7 @@
                   <v-text-field
                     v-model="profile.recovery_fee"
                     :label="t('organizations.profile.fields.recoveryFee')"
+                    :rules="[required]"
                     variant="outlined"
                     density="comfortable"
                     placeholder="40 €"
@@ -417,9 +429,9 @@ const tabFields: Record<TabKey, (keyof OrganizationProfileViewModel)[]> = {
 };
 
 const requiredFields: Partial<Record<TabKey, (keyof OrganizationProfileViewModel)[]>> = {
-  legal: ['company_name', 'legal_form'],
-  contact: ['address', 'zip_code', 'city'],
-  payment: ['payment_delay'],
+  legal: ['company_name', 'legal_form', 'siren', 'siret'],
+  contact: ['address', 'zip_code', 'city', 'country', 'phone', 'email'],
+  payment: ['payment_delay', 'late_payment_penalty', 'recovery_fee'],
 };
 
 const formRef = ref();

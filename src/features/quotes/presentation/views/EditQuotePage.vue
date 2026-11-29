@@ -251,11 +251,23 @@
                     </template>
                   </v-autocomplete>
 
-                  <div
-                    v-if="selectedGarage?.percentageCommission"
-                    class="text-caption text-medium-emphasis mt-2"
-                  >
-                    {{ t('quotes.edit.commission', { rate: selectedGarage.percentageCommission }) }}
+                  <div class="d-flex align-center flex-wrap ga-2 mt-2">
+                    <v-btn
+                      v-if="!isReadOnly"
+                      variant="tonal"
+                      color="primary"
+                      size="x-small"
+                      prepend-icon="mdi-plus"
+                      @click="garageDialogRef?.open()"
+                    >
+                      {{ t('quotes.create.newClient') }}
+                    </v-btn>
+                    <span
+                      v-if="selectedGarage?.percentageCommission"
+                      class="text-caption text-medium-emphasis"
+                    >
+                      {{ t('quotes.edit.commission', { rate: selectedGarage.percentageCommission }) }}
+                    </span>
                   </div>
                 </div>
               </v-col>
@@ -775,7 +787,7 @@
   <!-- ── Dialogs ── -->
   <GarageDialog
     ref="garageDialogRef"
-    :title="t('quotes.edit.editClient')"
+    :title="t('quotes.create.newClient')"
     persistent
     :max-width="500"
     @validated="onGarageValidated"
@@ -821,6 +833,7 @@ import { setSelectedInvoiceGuid } from '@/features/invoices/presentation/utils/i
   import CountrySelect from '@/features/countries/presentation/components/CountrySelect.vue';
   import { GarageDialogExposed } from '@/features/garages/presentation/components/GarageDialog';
   import GarageDialog from '@/features/garages/presentation/components/GarageDialog.vue';
+  import { useAddGarageToDocument } from '@/features/garages/composition/useAddGarageToDocument';
   import { CountryViewModel } from '@/features/countries/presentation/models/CountryViewModel';
   import { GarageViewModel } from '@/features/garages/presentation/models/GarageViewModel';
   import { getSelectedQuoteGuid } from '@/features/quotes/presentation/utils/quoteSelection';
@@ -932,7 +945,8 @@ const { t } = useI18n();
   // ── Handlers form ─────────────────────────────────────────────────────────────
   const onSelectTechnician = (t: OrganizationMemberViewModel) => selectTechnician(t);
   const onSelectGarage = (g: GarageViewModel) => selectGarage(g);
-  const onGarageValidated = (g: GarageViewModel) => setGarage(g);
+  const { resolveGarage } = useAddGarageToDocument();
+  const onGarageValidated = async (g: GarageViewModel) => setGarage(await resolveGarage(g));
   const onCarImmatriculationUpdated = (v: string) => setCarImmatriculation(v);
   const onCarBrandUpdated = (v: string) => setCarBrand(v);
   const onCarYearUpdated = (v: string) => setCarYear(v);

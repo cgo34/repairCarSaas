@@ -16,7 +16,8 @@
       "zipCode": "Code postal",
       "city": "Ville",
       "commission": "Commission (%)",
-      "commissionPercent": "Pourcentage commission"
+      "commissionPercent": "Pourcentage commission",
+      "nameExists": "Un garage existe déjà avec ce nom"
     },
     "table": {
       "garage": "Garage",

@@ -246,11 +246,23 @@
                     </template>
                   </v-autocomplete>
 
-                  <div
-                    v-if="selectedGarage?.percentageCommission"
-                    class="text-caption text-medium-emphasis mt-2"
-                  >
-                    {{ t('invoices.form.commission', { rate: selectedGarage.percentageCommission }) }}
+                  <div class="d-flex align-center flex-wrap ga-2 mt-2">
+                    <v-btn
+                      v-if="!isReadOnly"
+                      variant="tonal"
+                      color="primary"
+                      size="x-small"
+                      prepend-icon="mdi-plus"
+                      @click="garageDialogRef?.open()"
+                    >
+                      {{ t('invoices.form.newClient') }}
+                    </v-btn>
+                    <span
+                      v-if="selectedGarage?.percentageCommission"
+                      class="text-caption text-medium-emphasis"
+                    >
+                      {{ t('invoices.form.commission', { rate: selectedGarage.percentageCommission }) }}
+                    </span>
                   </div>
                 </div>
               </v-col>
@@ -740,9 +752,20 @@
   >
     {{ snackbar.message }}
   </v-snackbar>
+
+  <GarageDialog
+    ref="garageDialogRef"
+    :title="t('invoices.form.newClient')"
+    persistent
+    :max-width="500"
+    @validated="onGarageValidated"
+  />
 </template>
 
 <script setup lang="ts">
+import { GarageDialogExposed } from '@/features/garages/presentation/components/GarageDialog';
+import GarageDialog from '@/features/garages/presentation/components/GarageDialog.vue';
+import { useAddGarageToDocument } from '@/features/garages/composition/useAddGarageToDocument';
 import { getSelectedInvoiceGuid } from '@/features/invoices/presentation/utils/invoiceSelection';
 import { useEditInvoicePageDependencies } from '@/features/invoices/composition/useEditInvoicePageDependencies';
 import MainLayout from '@/app/layouts/MainLayout.vue';
@@ -781,6 +804,7 @@ const {
   selectedTechnician,
   selectedGarage,
   selectGarage,
+  setGarage,
   selectTechnician,
   carInformations,
   setCarImmatriculation,
@@ -859,6 +883,9 @@ const statusLabel = (status?: string) => ({
 // ── Handlers form ─────────────────────────────────────────────────────────────
 const onSelectTechnician = (t: OrganizationMemberViewModel) => selectTechnician(t);
 const onSelectGarage = (g: GarageViewModel) => selectGarage(g);
+const { resolveGarage } = useAddGarageToDocument();
+const onGarageValidated = async (g: GarageViewModel) => setGarage(await resolveGarage(g));
+const garageDialogRef = ref<GarageDialogExposed>();
 const onCarImmatriculationUpdated = (v: string) => setCarImmatriculation(v);
 const onCarBrandUpdated = (v: string) => setCarBrand(v);
 const onCarYearUpdated = (v: string) => setCarDateEntryCirculation(v);

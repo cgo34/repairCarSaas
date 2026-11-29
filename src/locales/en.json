@@ -75,6 +75,8 @@
       "itemsPerPage": "Rows per page"
     },
     "download": "Download",
+    "incompleteProfile": "Fill in all your organization's legal information to generate the PDF.",
+    "completeProfile": "Complete settings",
     "totals": {
       "summary": "Summary",
       "exclTax": "Total excl. tax",

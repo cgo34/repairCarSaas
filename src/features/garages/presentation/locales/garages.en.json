@@ -16,7 +16,8 @@
       "zipCode": "Zip code",
       "city": "City",
       "commission": "Commission (%)",
-      "commissionPercent": "Commission percentage"
+      "commissionPercent": "Commission percentage",
+      "nameExists": "A garage with this name already exists"
     },
     "table": {
       "garage": "Garage",

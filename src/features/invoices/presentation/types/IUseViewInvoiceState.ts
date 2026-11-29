@@ -16,5 +16,6 @@ export interface IUseViewInvoiceState {
   taxRate: ComputedRef<number>;
   totalTax: ComputedRef<number>;
   total: ComputedRef<number>;
+  hasItems: ComputedRef<boolean>;
   invoice: ComputedRef<InvoiceViewModel | undefined>;
 }

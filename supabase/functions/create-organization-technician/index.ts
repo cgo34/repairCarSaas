@@ -111,7 +111,7 @@ serve(async (req) => {
           role,
           percentage_commission,
           status,
-          users (
+          users!organization_members_user_id_fkey (
             first_name,
             last_name,
             email

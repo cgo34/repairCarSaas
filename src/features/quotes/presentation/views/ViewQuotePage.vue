@@ -82,7 +82,7 @@
               height="40"
               class="px-5"
               prepend-icon="mdi-send"
-              :disabled="locked"
+              :disabled="locked || !hasItems"
               :loading="sending"
               @click="onSendBtnClick"
             >
@@ -161,6 +161,26 @@
                 :ref="(el) => setCanvas(el as HTMLCanvasElement | null, n)"
                 class="pdf-page"
               />
+            </div>
+            <div
+              v-else-if="profileIncomplete"
+              class="text-center pa-8"
+            >
+              <v-icon
+                size="40"
+                color="warning"
+                icon="mdi-alert-outline"
+              />
+              <p class="my-3">
+                {{ t('common.incompleteProfile') }}
+              </p>
+              <v-btn
+                color="primary"
+                variant="flat"
+                to="/organization/profile"
+              >
+                {{ t('common.completeProfile') }}
+              </v-btn>
             </div>
             <v-progress-circular
               v-else
@@ -275,6 +295,7 @@ import { formatCurrency, formatDate as formatIntlDate } from '@/app/i18n/formatt
 import { useTheme } from 'vuetify';
 import { EMPTY_QUOTE_ERROR } from '@/features/quotes/application/useCases/SendQuoteUseCase';
 import { getSelectedQuoteGuid } from '@/features/quotes/presentation/utils/quoteSelection';
+import { IncompleteOrganizationProfileError } from '@/features/organizations/domain/rules/isOrganizationProfileComplete';
 
 GlobalWorkerOptions.workerSrc = pdfWorkerUrl;
 
@@ -283,6 +304,7 @@ const {
   init,
   sendQuote,
   downloadPdf,
+  error: viewError,
   quote,
   pdfUrl,
   subtotal,
@@ -290,6 +312,7 @@ const {
   taxRate,
   totalTax,
   total,
+  hasItems,
 } = useViewQuoteState;
 
 const router = useRouter();
@@ -298,6 +321,7 @@ const theme = useTheme();
 const isDark = computed(() => theme.current.value.dark);
 
 const sending = ref(false);
+const profileIncomplete = computed(() => viewError.value instanceof IncompleteOrganizationProfileError);
 
 const ZOOM_MIN = 50;
 const ZOOM_MAX = 200;
@@ -416,7 +440,12 @@ const onSendBtnClick = async () => {
     await sendQuote();
     showSnack(t('quotes.messages.sent'));
   } catch (e) {
-    showSnack(e instanceof Error && e.message === EMPTY_QUOTE_ERROR ? t('quotes.messages.emptyQuote') : t('quotes.messages.sendError'), 'error');
+    showSnack(
+      e instanceof IncompleteOrganizationProfileError
+        ? t('common.incompleteProfile')
+        : e instanceof Error && e.message === EMPTY_QUOTE_ERROR ? t('quotes.messages.emptyQuote') : t('quotes.messages.sendError'),
+      'error',
+    );
   } finally {
     sending.value = false;
   }

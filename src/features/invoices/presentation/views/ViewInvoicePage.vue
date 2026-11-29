@@ -62,7 +62,7 @@
               height="40"
               class="px-5"
               prepend-icon="mdi-send"
-              :disabled="locked"
+              :disabled="locked || !hasItems"
               :loading="sending"
               @click="onSendBtnClick"
             >
@@ -73,7 +73,10 @@
       </div>
 
       <!-- Bandeau : une facture n'est plus modifiable -->
-      <div class="lock-banner mx-3 mb-3">
+      <div
+        v-if="invoice?.isSent || isPaid"
+        class="lock-banner mx-3 mb-3"
+      >
         <v-icon
           size="20"
           icon="mdi-lock-outline"
@@ -138,6 +141,26 @@
                 :ref="(el) => setCanvas(el as HTMLCanvasElement | null, n)"
                 class="pdf-page"
               />
+            </div>
+            <div
+              v-else-if="profileIncomplete"
+              class="text-center pa-8"
+            >
+              <v-icon
+                size="40"
+                color="warning"
+                icon="mdi-alert-outline"
+              />
+              <p class="my-3">
+                {{ t('common.incompleteProfile') }}
+              </p>
+              <v-btn
+                color="primary"
+                variant="flat"
+                to="/organization/profile"
+              >
+                {{ t('common.completeProfile') }}
+              </v-btn>
             </div>
             <v-progress-circular
               v-else
@@ -245,6 +268,7 @@ import { useViewInvoicePageDependencies } from '@/features/invoices/composition/
 import MainLayout from '@/app/layouts/MainLayout.vue';
 import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { IncompleteOrganizationProfileError } from '@/features/organizations/domain/rules/isOrganizationProfileComplete';
 import { formatCurrency, formatDate } from '@/app/i18n/formatters';
 import { getDocument, GlobalWorkerOptions, type PDFDocumentProxy } from 'pdfjs-dist';
 import pdfWorkerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
@@ -260,6 +284,7 @@ const {
   init,
   sendInvoice,
   downloadPdf,
+  error: viewError,
   invoice,
   pdfUrl,
   subtotal,
@@ -267,12 +292,14 @@ const {
   taxRate,
   totalTax,
   total,
+  hasItems,
 } = useViewInvoiceState;
 
 const theme = useTheme();
 const isDark = computed(() => theme.current.value.dark);
 
 const sending = ref(false);
+const profileIncomplete = computed(() => viewError.value instanceof IncompleteOrganizationProfileError);
 
 // --- Viewer PDF (rendu canvas via pdfjs, identique à la vue devis) ---
 const ZOOM_MIN = 50;
@@ -399,8 +426,8 @@ const onSendBtnClick = async () => {
   try {
     await sendInvoice();
     showSnack(t('invoices.messages.sent'));
-  } catch {
-    showSnack(t('invoices.messages.sendError'), 'error');
+  } catch (e) {
+    showSnack(e instanceof IncompleteOrganizationProfileError ? t('common.incompleteProfile') : t('invoices.messages.sendError'), 'error');
   } finally {
     sending.value = false;
   }

@@ -78,6 +78,9 @@ export function createUseViewQuoteState(deps: UseViewQuoteStateDependencies) {
   });
   const totalTax = computed(() => (subtotal.value + totalDegarnissage.value) * (taxRate.value / 100));
   const total = computed(() => subtotal.value + totalDegarnissage.value + totalTax.value);
+  const hasItems = computed(() =>
+    _quote.value?.isForfait ? Number(_quote.value.forfaitAmount ?? 0) > 0 : _lines.value.length > 0
+  );
   // #endregion
 
   // #region -> METHODS
@@ -119,6 +122,7 @@ export function createUseViewQuoteState(deps: UseViewQuoteStateDependencies) {
     taxRate,
     totalTax,
     total,
+    hasItems,
 
     quote: computed(() => _quote.value),
     pdfUrl: computed(() => _pdfUrl.value),

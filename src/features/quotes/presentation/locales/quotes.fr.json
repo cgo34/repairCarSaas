@@ -174,13 +174,14 @@
       "vat": "TVA ({rate}%)",
       "totalTTC": "Total TTC",
       "vatSwiss": "TVA {rate}% — Assujetti à la TVA en Suisse.",
+      "vatFranchise": "TVA non applicable, art. 293 B du CGI",
       "vatReverseCharge": "TVA non applicable — Autoliquidation de la TVA par le client (Article 196 de la directive 2006/112/CE)",
       "title": "Devis",
       "docType": "DEVIS",
       "number": "N°",
-      "date": "DATE",
-      "validUntil": "VALABLE JUSQU'AU",
-      "company": "SOCIÉTÉ",
+      "date": "Date d'émission",
+      "validUntil": "Valable jusqu'au",
+      "company": "Technicien",
       "vehicle": "VÉHICULE",
       "customer": "CLIENT",
       "siret": "SIRET",
@@ -205,8 +206,12 @@
       "approval": "Bon pour accord",
       "date1": "Date",
       "signature": "Cachet & Signature",
-      "thanks": "MERCI",
-      "brandingNote": "Créé avec CarDentRepair"
+      "thanks": "MERCI DE VOTRE CONFIANCE",
+      "legalBeforeWork": "Devis reçu avant l'exécution des travaux.",
+      "legalNoDiscount": "Pas d'escompte pour paiement anticipé.",
+      "recoveryFee": "Indemnité forfaitaire de recouvrement",
+      "signatureHint": "Signature précédée de la mention « Bon pour accord »",
+      "brandingNote": "Réalisé avec"
     }
   }
 }

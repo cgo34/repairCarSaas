@@ -445,6 +445,7 @@ import { InvoiceViewModel } from '@/features/invoices/presentation/models/Invoic
 import JSZip from 'jszip';
 import { computed, onMounted, reactive, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { IncompleteOrganizationProfileError, isOrganizationProfileComplete } from '@/features/organizations/domain/rules/isOrganizationProfileComplete';
 import { capitalize, formatCurrency, formatDate } from '@/app/i18n/formatters';
 import { useRouter } from 'vue-router';
 import { useFeatureAccess } from '@/features/featureAccess/composition/useFeatureAccess';
@@ -663,13 +664,14 @@ const onSendBtnClick = async (id?: string) => {
     await sendInvoiceUseCase.execute(id);
     showSnack(t('invoices.messages.sent'));
     await init();
-  } catch {
-    showSnack(t('invoices.messages.sendError'), 'error');
+  } catch (e) {
+    showSnack(e instanceof IncompleteOrganizationProfileError ? t('common.incompleteProfile') : t('invoices.messages.sendError'), 'error');
   }
 };
 
 const onBulkDownload = async () => {
   if (!selectedInvoices.value.length) return;
+  if (!isOrganizationProfileComplete(_company.value)) { showSnack(t('common.incompleteProfile'), 'error'); return; }
   downloading.value = true;
   try {
     const zip = new JSZip();

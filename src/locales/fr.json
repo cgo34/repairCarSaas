@@ -22,7 +22,7 @@
     "menu": {
       "account": "Mon compte",
       "darkTheme": "Thème sombre",
-      "demoProfiles": "Profils de démonstration",
+      "demoProfiles": "Profils démo",
       "language": "Langue",
       "logout": "Déconnexion"
     },
@@ -75,6 +75,8 @@
       "itemsPerPage": "Lignes par page"
     },
     "download": "Télécharger",
+    "incompleteProfile": "Renseignez toutes les informations légales de votre organisation pour générer le PDF.",
+    "completeProfile": "Compléter les paramètres",
     "totals": {
       "summary": "Récapitulatif",
       "exclTax": "Total H.T",

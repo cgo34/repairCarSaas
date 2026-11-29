@@ -14,6 +14,7 @@
               <v-text-field
                 v-model="garage.name"
                 :label="t('garages.form.name')"
+                :error-messages="nameExists ? [t('garages.form.nameExists')] : []"
                 outlined
                 dense
               />
@@ -110,7 +111,7 @@ import { GarageViewModel } from '@/features/garages/presentation/models/GarageVi
 import { GarageDialogEmits } from './GarageDialog';
 
 
-  const { authState } = useGarageDialogDependencies();
+  const { authState, garageUseCase } = useGarageDialogDependencies();
 const { t } = useI18n();
 
 //#region -> DEFINES
@@ -137,6 +138,24 @@ const garage = reactive<GarageViewModel>({
 //#endregion
 
 //#region -> METHODS
+const existingNames = ref<string[]>([])
+
+const normalizeName = (name: string) => name.trim().toLowerCase()
+
+const nameExists = computed(() => {
+  const name = normalizeName(garage.name)
+  return !!name && existingNames.value.includes(name)
+})
+
+const loadExistingNames = async () => {
+  try {
+    const garages = await garageUseCase.getGaragesByOrganizationId(garage.organization_id)
+    existingNames.value = garages.map(g => normalizeName(g.name))
+  } catch {
+    existingNames.value = []
+  }
+}
+
 const isValidGarage = computed(() => {
   // if (!garage.name)
   //   throw new Error('Name is required')
@@ -160,7 +179,8 @@ const isValidGarage = computed(() => {
   //   throw new Error('Commission is required')
 
   if (
-    !garage.name
+    nameExists.value
+    || !garage.name
     || !garage.address
     || !garage.zip_code
     || !garage.city
@@ -188,6 +208,7 @@ const onValidateBtnClick = (): void => {
 
 const open = (): void => {
   resetForm()
+  void loadExistingNames()
   genericDialogRef.value?.open()
 }
 
