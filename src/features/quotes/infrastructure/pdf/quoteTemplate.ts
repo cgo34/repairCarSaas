@@ -5,6 +5,7 @@ import { QuoteDto } from '@/features/quotes/application/dtos/QuoteDto';
 import { i18n } from '@/app/i18n';
 import { intlLocale } from '@/app/i18n/formatters';
 import { translateCode } from '@/app/i18n/translateCode';
+import brandLogoUrl from '@/assets/images/logos/logo_car-dent-repair.png';
 
 const t = (key: string, params: Record<string, unknown> = {}): string =>
   i18n.global.t(`quotes.pdf.${key}`, params) as string;
@@ -27,49 +28,63 @@ export const buildQuoteHtmlTemplate = (quote: QuoteDto, lines: LineItemDto[], co
   })();
 
   const companyDisplay = c.company_name || t('yourCompany');
+  const customerName = quote.garageName || quote.garage?.name || '';
+  const customerAddress = quote.garageAddress || quote.garage?.address || '';
+  const customerCity = [quote.garageZipCode || quote.garage?.zip_code, quote.garageCity || quote.garage?.city].filter(Boolean).join(' ');
+  const tech = quote.assignedMember?.users;
+  const technicianName = [tech?.first_name, tech?.last_name].filter(Boolean).join(' ') || tech?.full_name || '';
+  const technicianPhone = tech?.phone || '';
+  const technicianEmail = tech?.email || '';
+  const legalLine = [
+    c.siret ? `${t('siret')} : ${c.siret}` : '',
+    c.tva_number ? `${t('vatNumber')} : ${c.tva_number}` : '',
+    c.legal_form ? `${c.legal_form}${c.capital ? ` - ${t('capital')} : ${c.capital}` : ''}` : '',
+  ].filter(Boolean).join(' · ');
 
   const linesHtml = quote.isForfait
     ? `<tr>
-        <td colspan="3" style="padding:10px 14px;font-style:italic;">${t('flatRate')}</td>
-        <td class="right">${(quote.forfaitAmount ?? 0).toFixed(2)} ${currencySymbol}</td>
+        <td colspan="3" style="font-style:italic;">${t('flatRate')}</td>
+        <td class="r">${(quote.forfaitAmount ?? 0).toFixed(2)} ${currencySymbol}</td>
       </tr>`
     : lines.map(line => `
         <tr>
           <td>${line.bodyPart ? translateCode('bodyParts', line.bodyPart.code, line.bodyPart.name) : '-'}</td>
-          <td class="center">${(line.impactCount25 ?? 0) + (line.impactCount35 ?? 0)}</td>
+          <td class="c">${(line.impactCount25 ?? 0) + (line.impactCount35 ?? 0)}</td>
           <td>${line.repairType ? translateCode('repairTypes', line.repairType.code, line.repairType.name) : '-'}</td>
-          <td class="right">${line.price.toFixed(2)} ${currencySymbol}</td>
+          <td class="r">${line.price.toFixed(2)} ${currencySymbol}</td>
         </tr>
       `).join('');
 
   const totalsHtml = quote.isForfait
-    ? `<tr class="final-row">
+    ? `<tr class="grand">
         <td>${t('total')}</td>
-        <td class="right">${(quote.forfaitAmount ?? 0).toFixed(2)} ${currencySymbol}</td>
+        <td class="r">${(quote.forfaitAmount ?? 0).toFixed(2)} ${currencySymbol}</td>
       </tr>`
     : `
-      <tr class="sub-row">
-        <td>${t('totalHT')}</td>
-        <td class="right">${totalHT.toFixed(2)} ${currencySymbol}</td>
-      </tr>
-      <tr class="sub-row">
-        <td>${t('stripping')}</td>
-        <td class="right">${totalStripping.toFixed(2)} ${currencySymbol}</td>
-      </tr>
-      <tr class="sub-row">
-        <td>${t('baseHT')}</td>
-        <td class="right">${(totalHT + totalStripping).toFixed(2)} ${currencySymbol}</td>
-      </tr>
-      ${taxRate > 0 ? `<tr class="sub-row"><td>${t('vat', { rate: taxRate * 100 })}</td><td class="right">${tva.toFixed(2)} ${currencySymbol}</td></tr>` : ''}
-      <tr class="final-row">
+      <tr><td>${t('totalHT')}</td><td class="r">${totalHT.toFixed(2)} ${currencySymbol}</td></tr>
+      <tr><td>${t('stripping')}</td><td class="r">${totalStripping.toFixed(2)} ${currencySymbol}</td></tr>
+      <tr><td>${t('baseHT')}</td><td class="r">${(totalHT + totalStripping).toFixed(2)} ${currencySymbol}</td></tr>
+      ${taxRate > 0 ? `<tr><td>${t('vat', { rate: taxRate * 100 })}</td><td class="r">${tva.toFixed(2)} ${currencySymbol}</td></tr>` : ''}
+      <tr class="grand">
         <td>${t('totalTTC')}</td>
-        <td class="right">${totalTTC.toFixed(2)} ${currencySymbol}</td>
+        <td class="r">${totalTTC.toFixed(2)} ${currencySymbol}</td>
       </tr>
     `;
 
-  const tvaNote = taxRate > 0
-    ? t('vatSwiss', { rate: taxRate * 100 })
-    : t('vatReverseCharge');
+  const tvaNote = !c.tva_number
+    ? t('vatFranchise')
+    : taxRate > 0
+      ? t('vatSwiss', { rate: taxRate * 100 })
+      : t('vatReverseCharge');
+
+  const legalParts = [
+    t('legalBeforeWork'),
+    c.late_payment_penalty ? `${t('latePenalty')} : ${c.late_payment_penalty}.` : '',
+    c.recovery_fee ? `${t('recoveryFee')} : ${c.recovery_fee}.` : '',
+    t('legalNoDiscount'),
+  ].filter(Boolean).join(' ');
+
+  const contactLine = [c.phone, c.email].filter(Boolean).join(' - ');
 
   return `<!DOCTYPE html>
 <html lang="${i18n.global.locale.value}">
@@ -86,318 +101,169 @@ export const buildQuoteHtmlTemplate = (quote: QuoteDto, lines: LineItemDto[], co
       display: flex;
       flex-direction: column;
       background: #fff;
-      font-family: 'Helvetica Neue', Arial, sans-serif;
-      font-size: 13px;
-      color: #1a1a2e;
-    }
-
-    .header {
-      background: #1a1a2e;
-      color: #fff;
-      padding: 22px 40px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-    .header-logo {
-      font-size: 20px;
-      font-weight: 800;
-      letter-spacing: 1px;
-      color: #fff;
-    }
-    .header-doc { text-align: right; }
-    .header-doc .doc-type {
-      font-size: 26px;
-      font-weight: 800;
-      letter-spacing: 2px;
-      color: #fff;
-      margin: 0 0 4px;
-    }
-    .header-doc .meta {
+      font-family: 'Inter', 'Helvetica Neue', Arial, sans-serif;
       font-size: 12px;
-      opacity: 0.85;
-      line-height: 1.8;
+      color: #111827;
+    }
+    .accent { height: 8px; background: linear-gradient(90deg, #0b1f4d, #2563eb); }
+
+    .head { display: flex; justify-content: space-between; align-items: flex-start; padding: 18px 40px 10px; }
+    .brand h1 { margin: 0 0 2px; font-size: 18px; color: #0b1f4d; }
+    .brand div { color: #6b7280; line-height: 1.5; font-size: 10.5px; }
+    .doc { text-align: right; }
+    .lg-head { display: block; margin-top: 2px; color: #9ca3af; font-size: 9.5px; }
+    .doc .type { font-size: 24px; font-weight: 800; letter-spacing: 3px; color: #0b1f4d; margin: 0; line-height: 1.1; }
+    .doc .num {
+      display: inline-block; margin-top: 4px; background: #eff4ff; color: #2563eb;
+      font-weight: 700; padding: 2px 8px; border-radius: 6px; font-size: 11px;
+    }
+    .dates { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; margin-top: 4px; color: #6b7280; font-size: 10px; }
+    .dates b { margin-left: 4px; color: #111827; font-size: 11px; }
+
+    .content { flex: 1; padding: 0 40px 12px; }
+
+    .cards { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin: 6px 0 14px; }
+    .card { border: 1px solid #e5e7eb; border-radius: 8px; padding: 8px 12px; line-height: 1.45; }
+    .card h3 { margin: 0 0 3px; font-size: 9px; letter-spacing: 1px; text-transform: uppercase; color: #2563eb; }
+    .card .n { font-weight: 700; font-size: 12px; }
+    .card .l { color: #4b5563; font-size: 10.5px; }
+    .card .lg { margin-top: 3px; color: #9ca3af; font-size: 9.5px; }
+
+    table { width: 100%; border-collapse: collapse; }
+    .lines th {
+      text-align: left; font-size: 9px; letter-spacing: 1px; text-transform: uppercase;
+      color: #6b7280; padding: 6px 10px; border-bottom: 2px solid #0b1f4d;
+    }
+    .lines td { padding: 7px 10px; border-bottom: 1px solid #f0f1f4; font-size: 11.5px; }
+    .r { text-align: right; }
+    .c { text-align: center; }
+    .lines th.r { text-align: right; }
+    .lines th.c { text-align: center; }
+
+    .tot { width: 270px; margin: 12px 0 0 auto; }
+    .tot td { padding: 4px 10px; color: #4b5563; font-size: 11.5px; }
+    .tot td.r { color: #111827; font-weight: 500; }
+    .tot .grand td { background: #0b1f4d; color: #fff; font-weight: 800; font-size: 13px; padding: 8px 10px; }
+    .note { margin-top: 6px; color: #9ca3af; font-style: italic; font-size: 9.5px; text-align: right; }
+
+    .legal-wrap { padding: 0 40px 12px; }
+    .legal {
+      padding: 8px 12px; border-left: 3px solid #2563eb; background: #f8faff;
+      color: #4b5563; font-size: 10px; line-height: 1.5; border-radius: 0 8px 8px 0;
     }
 
-    .content { flex: 1; padding: 28px 40px; }
-
-    /* Company | Vehicle | Customer - 3 columns */
-    .parties-table {
-      width: 100%;
-      border-collapse: collapse;
-      margin-bottom: 22px;
-    }
-    .parties-table .th-cell {
-      background: #1a1a2e;
-      color: #fff;
-      font-size: 11px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.8px;
-      padding: 7px 12px;
-      width: 33.33%;
-    }
-    .parties-table .td-cell {
-      padding: 11px 12px;
-      vertical-align: top;
-      border: 1px solid #ddd;
-      border-top: none;
-      font-size: 11.5px;
-      line-height: 1.6;
-      width: 33.33%;
-    }
-    .parties-table .td-cell .party-name {
-      font-size: 12.5px;
-      font-weight: 700;
-      margin-bottom: 3px;
-    }
-    .parties-table .td-cell .party-line { color: #444; }
-    .parties-table .td-cell .party-legal {
-      margin-top: 6px;
-      color: #666;
-      font-size: 10.5px;
-    }
-    .parties-table .td-cell .vehicle-row {
-      display: flex;
-      gap: 6px;
-      margin-bottom: 2px;
-    }
-    .parties-table .td-cell .vehicle-label {
-      color: #888;
-      font-size: 10.5px;
-      min-width: 90px;
-    }
-    .parties-table .td-cell .vehicle-value {
-      font-weight: 500;
-      font-size: 11.5px;
-    }
-
-    /* Lignes */
-    .lines-table {
-      width: 100%;
-      border-collapse: collapse;
-      margin-bottom: 20px;
-    }
-    .lines-table thead tr { background: #1a1a2e; }
-    .lines-table thead th {
-      color: #fff;
-      font-size: 11px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-      padding: 9px 14px;
-      text-align: left;
-    }
-    .lines-table thead th.center { text-align: center; }
-    .lines-table thead th.right  { text-align: right; }
-    .lines-table tbody tr { border-bottom: 1px solid #eee; }
-    .lines-table tbody tr:nth-child(even) { background: #f9f9fc; }
-    .lines-table tbody td { padding: 10px 14px; font-size: 12px; }
-    .lines-table td.center { text-align: center; }
-    .lines-table td.right  { text-align: right; font-weight: 500; }
-
-    /* Totaux */
-    .totals-table {
-      width: 100%;
-      border-collapse: collapse;
-      margin-bottom: 16px;
-    }
-    .totals-table .th-row td {
-      background: #1a1a2e;
-      color: #fff;
-      font-size: 11px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-      padding: 9px 14px;
-    }
-    .totals-table .th-row td.right { text-align: right; }
-    .totals-table .sub-row td {
-      padding: 7px 14px;
-      font-size: 12px;
-      border-bottom: 1px solid #eee;
-      color: #555;
-    }
-    .totals-table .sub-row td.right { text-align: right; font-weight: 500; color: #1a1a2e; }
-    .totals-table .final-row td {
-      padding: 10px 14px;
-      font-size: 14px;
-      font-weight: 700;
-      border-top: 2px solid #1a1a2e;
-    }
-    .totals-table .final-row td.right { text-align: right; }
-
-    .tva-note {
-      font-size: 10px;
-      color: #888;
-      font-style: italic;
-      margin-top: 4px;
-      margin-bottom: 0;
-    }
-
-    /* Footer */
     .footer {
-      background: #f7f7fb;
-      border-top: 2px solid #1a1a2e;
-      padding: 20px 40px;
-      display: flex;
-      gap: 40px;
+      background: #f3f4f8; border-top: 1px solid #e5e7eb; padding: 12px 40px;
+      display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 24px;
     }
-    .footer-block { flex: 1; }
-    .footer-block .footer-title {
-      font-size: 11px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.6px;
-      color: #1a1a2e;
-      margin-bottom: 8px;
-    }
-    .footer-block p { margin: 2px 0; font-size: 11px; color: #444; line-height: 1.6; }
-
-    .footer-signature {
-      border: 1px solid #ccc;
-      border-radius: 4px;
-      padding: 10px 14px;
-      margin-top: 8px;
-      min-height: 60px;
-    }
-    .footer-signature .sig-label {
-      font-size: 10px;
-      color: #888;
-      margin-bottom: 4px;
+    .footer h4 { margin: 0 0 5px; font-size: 9px; letter-spacing: 1px; text-transform: uppercase; color: #0b1f4d; }
+    .footer p { margin: 1px 0; font-size: 10px; color: #4b5563; line-height: 1.5; }
+    .sig {
+      border: 1px dashed #9ca3af; border-radius: 8px; min-height: 52px; padding: 6px 10px;
+      color: #9ca3af; font-size: 9.5px; background: #fff;
     }
 
-    .merci {
-      text-align: right;
-      padding: 10px 40px 16px;
-      font-size: 16px;
-      font-weight: 800;
-      letter-spacing: 2px;
-      color: #1a1a2e;
+    .bottom {
+      background: #f3f4f8; padding: 6px 40px 10px; display: flex; justify-content: space-between;
+      align-items: center; border-top: 1px solid #e5e7eb;
     }
-    .branding {
-      text-align: center;
-      padding: 0 40px 12px;
-      font-size: 9px;
-      color: #9a9aa8;
-    }
+    .bottom .thanks { font-weight: 700; color: #0b1f4d; letter-spacing: 1px; font-size: 11px; }
+    .brand-free { display: flex; align-items: center; gap: 8px; color: #6b7280; font-size: 9.5px; }
+    .brand-free img { height: 22px; }
   </style>
 </head>
 <body>
 <div class="page">
+  <div class="accent"></div>
 
-  <!-- Header -->
-  <div class="header">
-    <div class="header-logo">
-      ${companyDisplay}
+  <div class="head">
+    <div class="brand">
+      <h1>${companyDisplay}</h1>
+      <div>
+        ${c.address ? `${c.address}<br>` : ''}
+        ${(c.zip_code || c.city) ? `${c.zip_code ?? ''} ${c.city ?? ''}<br>` : ''}
+        ${contactLine}
+        <span class="lg-head">${legalLine}</span>
+      </div>
     </div>
-    <div class="header-doc">
-      <p class="doc-type">${t('docType')}</p>
-      <div class="meta">
-        <div>${t('number')} : ${quote.quoteNumber}</div>
-        <div>${t('date')} : ${quoteDate}</div>
-        <div>${t('validUntil')} : ${validUntil}</div>
+    <div class="doc">
+      <p class="type">${t('docType')}</p>
+      <span class="num">${t('number')} ${quote.quoteNumber}</span>
+      <div class="dates">
+        <span>${t('date')}<b>${quoteDate}</b></span>
+        <span>${t('validUntil')}<b>${validUntil}</b></span>
       </div>
     </div>
   </div>
 
   <div class="content">
+    <div class="cards">
+      <div class="card">
+        <h3>${t('company')}</h3>
+        <div class="n">${technicianName || companyDisplay}</div>
+        <div class="l">
+          ${technicianPhone ? `${technicianPhone}<br>` : ''}
+          ${technicianEmail}
+        </div>
+      </div>
+      <div class="card">
+        <h3>${t('customer')}</h3>
+        <div class="n">${customerName}</div>
+        <div class="l">
+          ${customerAddress ? `${customerAddress}<br>` : ''}
+          ${customerCity}
+        </div>
+      </div>
+      <div class="card">
+        <h3>${t('vehicle')}</h3>
+        <div class="n">${quote.carBrand || '—'}${quote.carYear ? ` - ${quote.carYear}` : ''}</div>
+        <div class="l">${t('plate')} : ${quote.carImmatriculation || '—'}</div>
+      </div>
+    </div>
 
-    <!-- Company | Vehicle | Customer -->
-    <table class="parties-table">
-      <tr>
-        <td class="th-cell">${t('company')}</td>
-        <td class="th-cell">${t('vehicle')}</td>
-        <td class="th-cell">${t('customer')}</td>
-      </tr>
-      <tr>
-        <td class="td-cell">
-          <div class="party-name">${companyDisplay}</div>
-          ${c.address ? `<div class="party-line">${c.address}</div>` : ''}
-          ${(c.zip_code || c.city) ? `<div class="party-line">${c.zip_code ?? ''} ${c.city ?? ''}</div>` : ''}
-          ${c.phone ? `<div class="party-line">${c.phone}</div>` : ''}
-          ${c.email ? `<div class="party-line">${c.email}</div>` : ''}
-          ${(c.siret || c.tva_number || c.legal_form) ? `<div class="party-legal">
-            ${c.siret ? `${t('siret')} : ${c.siret}` : ''}
-            ${c.tva_number ? `<br>${t('vatNumber')} : ${c.tva_number}` : ''}
-            ${c.legal_form ? `<br>${c.legal_form}${c.capital ? ` — ${t('capital')} : ${c.capital}` : ''}` : ''}
-          </div>` : ''}
-        </td>
-        <td class="td-cell">
-          <div class="vehicle-row">
-            <span class="vehicle-label">${t('brandModel')}</span>
-            <span class="vehicle-value">${quote.carBrand || '—'}</span>
-          </div>
-          <div class="vehicle-row">
-            <span class="vehicle-label">${t('plate')}</span>
-            <span class="vehicle-value">${quote.carImmatriculation || '—'}</span>
-          </div>
-          <div class="vehicle-row">
-            <span class="vehicle-label">${t('year')}</span>
-            <span class="vehicle-value">${quote.carYear || '—'}</span>
-          </div>
-        </td>
-        <td class="td-cell">
-          <div class="party-name">${quote.garage?.name || ''}</div>
-          ${quote.garage?.address ? `<div class="party-line">${quote.garage.address}</div>` : ''}
-          ${(quote.garage?.zip_code || quote.garage?.city) ? `<div class="party-line">${quote.garage?.zip_code ?? ''} ${quote.garage?.city ?? ''}</div>` : ''}
-        </td>
-      </tr>
-    </table>
-
-    <!-- Lignes -->
-    <table class="lines-table">
+    <table class="lines">
       <thead>
         <tr>
           <th>${t('colItem')}</th>
-          <th class="center">${t('colImpacts')}</th>
+          <th class="c">${t('colImpacts')}</th>
           <th>${t('colRepairType')}</th>
-          <th class="right">${t('colPriceHT')}</th>
+          <th class="r">${t('colPriceHT')}</th>
         </tr>
       </thead>
       <tbody>${linesHtml}</tbody>
     </table>
 
-    <!-- Totaux -->
-    <table class="totals-table">
-      <tr class="th-row">
-        <td>${t('totalsDetails')}</td>
-        <td class="right">${t('amount')}</td>
-      </tr>
+    <table class="tot">
       ${totalsHtml}
     </table>
-
-    <p class="tva-note">${tvaNote}</p>
-
+    <div class="note">${tvaNote}</div>
   </div>
 
-  <!-- Footer -->
+  <div class="legal-wrap"><div class="legal">${legalParts}</div></div>
+
   <div class="footer">
-    <div class="footer-block">
-      <div class="footer-title">${t('paymentInfo')}</div>
+    <div>
+      <h4>${t('paymentInfo')}</h4>
       ${c.company_name ? `<p>${t('name')} : ${c.company_name}</p>` : ''}
       ${c.iban ? `<p>IBAN : ${c.iban}</p>` : ''}
-      ${c.bic  ? `<p>Swift/BIC : ${c.bic}</p>` : ''}
-      ${!c.iban ? `<p style="color:#aaa;font-style:italic;">${t('fillInSettings')}</p>` : ''}
+      ${c.bic ? `<p>Swift/BIC : ${c.bic}</p>` : ''}
+      ${!c.iban ? `<p style="font-style:italic;">${t('fillInSettings')}</p>` : ''}
     </div>
-    <div class="footer-block">
-      <div class="footer-title">${t('terms')}</div>
+    <div>
+      <h4>${t('terms')}</h4>
       <p>${t('validity')}</p>
       <p>${t('paymentDelay', { days: c.payment_delay ?? 30 })}</p>
-      ${c.late_payment_penalty ? `<p>${t('latePenalty')} : ${c.late_payment_penalty}.</p>` : ''}
     </div>
-    <div class="footer-block">
-      <div class="footer-title">${t('approval')}</div>
-      <div class="footer-signature">
-        <div class="sig-label">${t('date1')} :</div>
-        <div class="sig-label" style="margin-top:20px;">${t('signature')} :</div>
-      </div>
+    <div>
+      <h4>${t('approval')}</h4>
+      <div class="sig">${t('date1')} :<br><br>${t('signatureHint')}</div>
     </div>
   </div>
 
-  <div class="merci">${t('thanks')}</div>
-  ${options.showBranding ? `<div class="branding">${t('brandingNote')}</div>` : ''}
-
+  <div class="bottom">
+    <div class="thanks">${t('thanks')}</div>
+    ${options.showBranding ? `<div class="brand-free">${t('brandingNote')} <img src="${brandLogoUrl}" alt="CarDentRepair"/></div>` : ''}
+  </div>
 </div>
 </body>
 </html>`;

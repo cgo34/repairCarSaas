@@ -605,6 +605,7 @@ import MainLayout from '@/app/layouts/MainLayout.vue';
 import CountrySelect from '@/features/countries/presentation/components/CountrySelect.vue';
 import { GarageDialogExposed } from '@/features/garages/presentation/components/GarageDialog';
 import GarageDialog from '@/features/garages/presentation/components/GarageDialog.vue';
+import { useAddGarageToDocument } from '@/features/garages/composition/useAddGarageToDocument';
 import { CountryViewModel } from '@/features/countries/presentation/models/CountryViewModel';
 import { GarageViewModel } from '@/features/garages/presentation/models/GarageViewModel';
 import { OrganizationMemberViewModel } from '@/features/organizations/presentation/models/OrganizationMemberViewmodel';
@@ -676,7 +677,8 @@ const initials = (name: string) => {
 const onSelectTechnician = (technician: OrganizationMemberViewModel) => selectTechnician(technician);
 const onSelectGarage = (garage: GarageViewModel) => selectGarage(garage);
 const onEditCustomerBtnClick = () => garageDialogRef.value?.open();
-const onGarageValidated = (garage: GarageViewModel) => setGarage(garage);
+const { resolveGarage } = useAddGarageToDocument();
+const onGarageValidated = async (garage: GarageViewModel) => setGarage(await resolveGarage(garage));
 const onCarImmatriculationUpdated = (value: string) => setCarImmatriculation(value);
 const onCarBrandUpdated = (value: string) => setCarBrand(value);
 const onCarYearUpdated = (value: string) => setCarDateEntryCirculation(value);

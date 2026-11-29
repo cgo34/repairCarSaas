@@ -1,5 +1,5 @@
 import type { MenuItem } from '@/app/layouts/menu/filterMenuByRole';
-import { DashboardIcon, BuildingCommunityIcon, UsersIcon, CrownIcon } from 'vue-tabler-icons';
+import { DashboardIcon, BuildingCommunityIcon, UsersIcon, CrownIcon, UserCircleIcon } from 'vue-tabler-icons';
 
 export const superAdminMenu: MenuItem[] = [
   {
@@ -21,5 +21,10 @@ export const superAdminMenu: MenuItem[] = [
     title: 'platformAdmin.nav.subscriptions',
     icon: CrownIcon,
     to: '/platform/subscriptions',
+  },
+  {
+    title: 'platformAdmin.nav.demoProfiles',
+    icon: UserCircleIcon,
+    to: '/admin/profiles',
   },
 ];

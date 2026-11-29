@@ -9,6 +9,7 @@ export interface IGenerateQuotePdfUseCase {
   execute(quote: QuoteDto, lines: LineItemDto[], company: OrganizationProfileDto | null): Promise<string>;
 }
 
+import { assertOrganizationProfileComplete } from "@/features/organizations/domain/rules/isOrganizationProfileComplete";
 import { IPdfGenerator } from "@/shared/application/ports/IPdfGenerator";
 
 export class GenerateQuotePdfUseCase implements IGenerateQuotePdfUseCase {
@@ -17,6 +18,7 @@ export class GenerateQuotePdfUseCase implements IGenerateQuotePdfUseCase {
   ) {}
 
   async execute(quote: QuoteDto, lines: LineItemDto[], company: OrganizationProfileDto | null): Promise<string> {
+    assertOrganizationProfileComplete(company);
     return await this.pdfGenerator.generate(quote, lines, company);
   }
 }

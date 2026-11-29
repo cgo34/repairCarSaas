@@ -9,6 +9,7 @@ export interface IGenerateInvoicePdfUseCase {
   execute(invoice: InvoiceDto, lines: LineItemDto[], company: OrganizationProfileDto | null): Promise<string>;
 }
 
+import { assertOrganizationProfileComplete } from "@/features/organizations/domain/rules/isOrganizationProfileComplete";
 import { IPdfGenerator } from "@/shared/application/ports/IPdfGenerator";
 
 export class GenerateInvoicePdfUseCase implements IGenerateInvoicePdfUseCase {
@@ -17,6 +18,7 @@ export class GenerateInvoicePdfUseCase implements IGenerateInvoicePdfUseCase {
   ) {}
 
   async execute(invoice: InvoiceDto, lines: LineItemDto[], company: OrganizationProfileDto | null): Promise<string> {
+    assertOrganizationProfileComplete(company);
     return await this.pdfGenerator.generateInvoice(invoice, lines, company);
   }
 }

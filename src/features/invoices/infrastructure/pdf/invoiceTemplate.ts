@@ -46,9 +46,11 @@ export const buildInvoiceHtmlTemplate = (invoice: InvoiceDto, lines: LineItemDto
 
   const vehicleDesc = t('vehicleRepair', { brand: invoice.carBrand ?? '', year: invoice.carYear ?? '', plate: invoice.carImmatriculation ?? '' });
 
-  const tvaNote = taxRate > 0
-    ? t('vatSwiss', { rate: taxRate * 100 })
-    : t('vatReverseCharge');
+  const tvaNote = !c.tva_number
+    ? t('vatFranchise')
+    : taxRate > 0
+      ? t('vatSwiss', { rate: taxRate * 100 })
+      : t('vatReverseCharge');
 
   return `<!DOCTYPE html>
 <html lang="${i18n.global.locale.value}">

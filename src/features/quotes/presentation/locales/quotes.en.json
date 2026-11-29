@@ -174,13 +174,14 @@
       "vat": "VAT ({rate}%)",
       "totalTTC": "Total incl. VAT",
       "vatSwiss": "VAT {rate}% — Subject to VAT in Switzerland.",
+      "vatFranchise": "VAT not applicable, art. 293 B of the French Tax Code (CGI)",
       "vatReverseCharge": "VAT not applicable — Reverse charge by the customer (Article 196 of Directive 2006/112/EC)",
       "title": "Quote",
       "docType": "QUOTE",
       "number": "No.",
-      "date": "DATE",
-      "validUntil": "VALID UNTIL",
-      "company": "COMPANY",
+      "date": "Issue date",
+      "validUntil": "Valid until",
+      "company": "Provider",
       "vehicle": "VEHICLE",
       "customer": "CUSTOMER",
       "siret": "SIRET",
@@ -205,8 +206,12 @@
       "approval": "Approved by",
       "date1": "Date",
       "signature": "Stamp & Signature",
-      "thanks": "THANK YOU",
-      "brandingNote": "Created with CarDentRepair"
+      "thanks": "THANK YOU FOR YOUR TRUST",
+      "legalBeforeWork": "Quote received before the work is carried out.",
+      "legalNoDiscount": "No discount for early payment.",
+      "recoveryFee": "Fixed recovery indemnity",
+      "signatureHint": "Signature preceded by the words \"Approved\"",
+      "brandingNote": "Made with"
     }
   }
 }

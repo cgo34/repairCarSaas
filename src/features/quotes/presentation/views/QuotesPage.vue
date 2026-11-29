@@ -539,6 +539,7 @@ import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { capitalize, formatCurrency, formatDate } from '@/app/i18n/formatters';
 import { EMPTY_QUOTE_ERROR } from '@/features/quotes/application/useCases/SendQuoteUseCase';
+import { IncompleteOrganizationProfileError, isOrganizationProfileComplete } from '@/features/organizations/domain/rules/isOrganizationProfileComplete';
 import { useFeatureAccess } from '@/features/featureAccess/composition/useFeatureAccess';
 import { planLimitMessage } from '@/features/featureAccess/presentation/utils/planLimitMessage';
 
@@ -765,7 +766,7 @@ const onSendBtnClick = async (quoteId?: string) => {
     await sendQuote(quoteId);
     showSnack(t('quotes.messages.sent'));
   } catch (e) {
-    showSnack(e instanceof Error && e.message === EMPTY_QUOTE_ERROR ? t('quotes.messages.emptyQuote') : t('quotes.messages.sendError'), 'error');
+    showSnack(e instanceof IncompleteOrganizationProfileError ? t('common.incompleteProfile') : e instanceof Error && e.message === EMPTY_QUOTE_ERROR ? t('quotes.messages.emptyQuote') : t('quotes.messages.sendError'), 'error');
   }
 };
 
@@ -793,6 +794,7 @@ const onConvertToInvoice = async (quoteId?: string) => {
 
 const onBulkDownload = async () => {
   if (!selectedQuotes.value.length) return;
+  if (!isOrganizationProfileComplete(_company.value)) { showSnack(t('common.incompleteProfile'), 'error'); return; }
   downloading.value = true;
   try {
     const zip = new JSZip();
