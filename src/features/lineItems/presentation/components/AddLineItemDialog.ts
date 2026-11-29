@@ -4,11 +4,13 @@ import { LineItemViewModel } from "@/features/lineItems/presentation/models/Line
 
 export type AddLineItemDialogProps = {
   availableBodyParts: BodyPartViewModel[],
+  allowRemove?: boolean,
 }
 
 export type AddLineItemDialogEmits = {
   (event: 'add', lineItem: LineItemViewModel): AnyVoid
   (event: 'update', lineItem: LineItemViewModel): AnyVoid
+  (event: 'remove', lineItemId: string): AnyVoid
   (event: 'cancel') : void
 }
 

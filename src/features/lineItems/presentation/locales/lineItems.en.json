@@ -25,7 +25,8 @@
       "add": "Add",
       "edit": "Edit",
       "addItem": "Add an item",
-      "editItem": "Edit an item"
+      "editItem": "Edit an item",
+      "remove": "Remove"
     }
   }
 }

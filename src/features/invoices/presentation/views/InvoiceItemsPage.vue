@@ -134,6 +134,10 @@
               </div>
             </div>
           </div>
+          <div
+            id="items-side"
+            class="mt-4"
+          />
         </v-col>
       </v-row>
     </v-container>
@@ -269,8 +273,7 @@ onMounted(async () => {
 }
 
 .recap-card {
-  position: sticky;
-  top: 16px;
+  margin-bottom: 0;
 }
 
 .section-header {

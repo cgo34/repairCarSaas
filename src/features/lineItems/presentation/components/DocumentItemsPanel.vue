@@ -26,8 +26,8 @@
         density="comfortable"
         color="primary"
         variant="outlined"
-        divided
         rounded="lg"
+        class="view-toggle"
       >
         <v-btn
           value="list"
@@ -140,6 +140,79 @@
         :hint="t('lineItems.car3dHint')"
         @select="onZoneSelect"
       />
+      <Teleport
+        to="#items-side"
+        defer
+      >
+        <div class="section-side">
+          <div class="section-header mb-3">
+            <div class="section-icon">
+              <v-icon
+                size="18"
+                color="primary"
+              >
+                mdi-format-list-bulleted
+              </v-icon>
+            </div>
+            <span class="text-subtitle-1 font-weight-bold">{{ t('lineItems.added') }}</span>
+          </div>
+          <div
+            v-for="line in lines"
+            :key="line.id"
+            class="part added mb-2"
+            :style="partStyle(line)"
+          >
+            <div class="min-w-0">
+              <div class="part-name">
+                {{ line.bodyPart ? bodyPartLabel(line.bodyPart) : '—' }}
+                <span
+                  v-if="totalImpacts(line)"
+                  class="part-impacts"
+                >{{ totalImpacts(line) }}</span>
+              </div>
+              <div class="part-sub">
+                {{ lineSubtitle(line) }}
+              </div>
+            </div>
+            <span class="part-price ml-auto">{{ formatPrice(line.price) }}</span>
+            <div
+              v-if="canEdit"
+              class="part-actions"
+            >
+              <v-btn
+                icon
+                size="x-small"
+                variant="flat"
+                class="part-action"
+                :disabled="saving"
+                @click.stop="onEditLineBtnClick(line)"
+              >
+                <v-icon size="14">
+                  mdi-pencil
+                </v-icon>
+              </v-btn>
+              <v-btn
+                icon
+                size="x-small"
+                variant="flat"
+                class="part-action"
+                :disabled="saving"
+                @click.stop="onRemoveItemBtnClick(line)"
+              >
+                <v-icon size="14">
+                  mdi-delete-outline
+                </v-icon>
+              </v-btn>
+            </div>
+          </div>
+          <div
+            v-if="lines.length === 0"
+            class="text-caption text-medium-emphasis"
+          >
+            {{ t('lineItems.empty') }}
+          </div>
+        </div>
+      </Teleport>
       <div
         v-if="unzonedRows.length > 0"
         class="parts-grid mt-3"
@@ -280,8 +353,10 @@
     <AddLineItemDialog
       ref="addLineItemDialogRef"
       :available-body-parts="dialogBodyParts"
+      :allow-remove="currentViewMode === '3d'"
       @add="onAddLineItem"
       @update="onUpdateLineItem"
+      @remove="onRemoveLineItem"
     />
 
     <v-snackbar
@@ -450,6 +525,7 @@ const onEditLineBtnClick = (line: LineItemViewModel) => {
 const onAddLineItem = (line: LineItemViewModel) => run(() => props.onAdd({ ...line }));
 const onUpdateLineItem = (line: LineItemViewModel) => run(() => props.onUpdate(line));
 const onRemoveItemBtnClick = (line: LineItemViewModel) => run(() => props.onRemove(line.id));
+const onRemoveLineItem = (id: string) => run(() => props.onRemove(id));
 </script>
 
 <style scoped>
@@ -475,6 +551,24 @@ const onRemoveItemBtnClick = (line: LineItemViewModel) => run(() => props.onRemo
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
+}
+
+.view-toggle {
+  gap: 8px;
+  border: 0;
+}
+
+.view-toggle :deep(.v-btn) {
+  border-width: thin;
+  border-style: solid;
+  border-radius: 8px;
+}
+
+.section-side {
+  background: var(--q-card);
+  border: 1px solid var(--q-border);
+  border-radius: 14px;
+  padding: 16px;
 }
 
 .parts-grid {

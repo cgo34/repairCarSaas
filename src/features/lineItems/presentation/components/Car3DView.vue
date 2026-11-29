@@ -22,9 +22,11 @@
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import {
   Box3,
+  BoxGeometry,
   Color,
   DirectionalLight,
   Mesh,
+  MeshBasicMaterial,
   MeshPhysicalMaterial,
   Object3D,
   PerspectiveCamera,
@@ -178,7 +180,7 @@ const loadCar = async (target: Scene) => {
     if (!(object instanceof Mesh)) return;
     object.castShadow = true;
     // Vitres opaques : on ne doit pas voir l'intérieur ni le sol à travers
-    if (/windshield|glass/i.test(object.name) || /windshield|glass/i.test(object.parent?.name ?? '')) {
+    if (/windshield|glass|headlights-cover/i.test(object.name) || /windshield|glass|headlights-cover/i.test(object.parent?.name ?? '')) {
       object.material = glass;
       return;
     }
@@ -192,6 +194,10 @@ const loadCar = async (target: Scene) => {
     object.userData.zone = zone;
     meshes.set(zone, object);
   });
+  // Fond gris derrière les calandres : sans lui on voit la route à travers les ouvertures
+  const grilleBackdrop = new Mesh(  new BoxGeometry(1.1, 0.55, 0.4), new MeshBasicMaterial({ color: '#141a22' }));
+    grilleBackdrop.position.set(0, 0.5, 2.1);
+  gltf.scene.add(grilleBackdrop);
   target.add(gltf.scene);
   applyColors();
 };
