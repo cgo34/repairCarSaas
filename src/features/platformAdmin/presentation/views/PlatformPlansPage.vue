@@ -383,7 +383,7 @@ const featureOf = (plan: PlatformPlanDto, key: string): PlanFeatureDto | undefin
 
 const ROW_ORDER = [
   'max_seats', 'max_garages', 'max_quotes_per_month', 'max_invoices_per_month',
-  'car_view', 'quote_to_invoice', 'hail_monitoring', 'quote_email_sending', 'invoice_email_sending',
+  'car_view', 'car_view_3d', 'quote_to_invoice', 'hail_monitoring', 'quote_email_sending', 'invoice_email_sending',
   'bulk_pdf_export', 'custom_pdf_logo', 'hide_pdf_branding',
 ];
 const rowRank = (key: string): number => {

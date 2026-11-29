@@ -94,7 +94,8 @@
         "features": {
           "quote_email_sending": "Envoi des devis par email",
           "invoice_email_sending": "Envoi des factures par email",
-          "car_view": "Vue voiture"
+          "car_view": "Vue voiture",
+          "car_view_3d": "Voiture 3D"
         },
         "durations": {
           "minutes5": "5 minutes (test)",

@@ -59,6 +59,7 @@
         "quoteToInvoice": "Transformation d'un devis en facture",
         "emailSending": "Envoi des devis par e-mail",
         "carView": "Vue véhicule",
+        "carView3d": "Voiture 3D",
         "hailMonitoring": "Alerte météo grêle",
         "customPdfLogo": "Logo personnalisé sur les PDF",
         "hidePdfBranding": "PDF sans mention CarDentRepair",

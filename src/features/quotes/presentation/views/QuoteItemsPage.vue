@@ -67,6 +67,7 @@
             :is-forfait="isForfait"
             :is-read-only="isReadOnly"
             :car-view-enabled="can('car_view')"
+            :car3d-enabled="can('car_view_3d')"
             :currency="currency"
             :on-add="addLine"
             :on-update="updateLine"

@@ -2,8 +2,10 @@
   "lineItems": {
     "view": {
       "list": "Items view",
-      "car": "Car view"
+      "car": "Car view",
+      "car3d": "3D car"
     },
+    "car3dHint": "Drag to rotate the car, click a panel to add it.",
     "notAdded": "Not added",
     "added1": "Added",
     "noBodyParts": "No body parts are configured.",

@@ -2,8 +2,10 @@
   "lineItems": {
     "view": {
       "list": "Vue éléments",
-      "car": "Vue voiture"
+      "car": "Vue voiture",
+      "car3d": "Voiture 3D"
     },
+    "car3dHint": "Fais pivoter la voiture, clique sur un panneau pour l'ajouter.",
     "notAdded": "Non ajouté",
     "added1": "Ajouté",
     "noBodyParts": "Aucun élément de carrosserie n'est configuré.",
